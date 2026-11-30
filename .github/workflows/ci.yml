@@ -173,6 +173,22 @@ jobs:
       # feature (battle_bench, battle_mem_onig).
       - name: Check ffi feature
         run: cargo check --features ffi --all-targets
+      - name: Test regex search and empty-match iteration against Oniguruma
+        shell: bash
+        run: |
+          for suite in single_regex_reject iteration_empty_matches; do
+            cargo test --locked --features ffi --test "$suite" -- --color never |
+              awk -v suite="$suite" '
+                { print }
+                /^test result: ok\. [1-9][0-9]* passed;/ { passed = 1 }
+                END {
+                  if (!passed) {
+                    printf "%s did not pass any tests\n", suite > "/dev/stderr"
+                    exit 1
+                  }
+                }
+              '
+          done
       - name: Check source-backed regex corpus and comparison rules
         run: |
           python3 scripts/check-production-corpus.py
