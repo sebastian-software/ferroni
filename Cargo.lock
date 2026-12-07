@@ -226,7 +226,7 @@ dependencies = [
 
 [[package]]
 name = "ferroni"
-version = "2.9.1"
+version = "2.9.2"
 dependencies = [
  "aho-corasick",
  "bitflags",

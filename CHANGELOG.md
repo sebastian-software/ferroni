@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.9.2](https://github.com/sebastian-software/ferroni/compare/v2.9.1...v2.9.2) (2026-12-07)
+
+
+### Bug Fixes
+
+* **deps:** resolve dependency audit and preserve benchmark evidence ([a163631](https://github.com/sebastian-software/ferroni/commit/a163631f257a6418d01a26628103edb54389c986))
+* **deps:** update docs site ([#511](https://github.com/sebastian-software/ferroni/issues/511)) ([d1cdf12](https://github.com/sebastian-software/ferroni/commit/d1cdf1284d4a4a69225bbc7b830e9ee1f362fd2d))
+* **deps:** update github actions ([5752cb3](https://github.com/sebastian-software/ferroni/commit/5752cb33f0c4dc6c578c63cd2a839e796d780da1))
+* **deps:** update github actions ([76c391a](https://github.com/sebastian-software/ferroni/commit/76c391aa30361dd9b41e3ae0eab8f31b4a1dd2c5))
+* **deps:** update shiki benchmark to v4.6.0 ([#514](https://github.com/sebastian-software/ferroni/issues/514)) ([601a9ef](https://github.com/sebastian-software/ferroni/commit/601a9efdb4282e0b8e7c155248b65f3d8380f695))
+* **deps:** update toolchain pins ([#515](https://github.com/sebastian-software/ferroni/issues/515)) ([70d390c](https://github.com/sebastian-software/ferroni/commit/70d390cb810fc501cc22201f368b56e8af92fe03))
+
 ## [2.9.1](https://github.com/sebastian-software/ferroni/compare/v2.9.0...v2.9.1) (2026-11-26)
 
 
