@@ -90,10 +90,10 @@ regex-syntax = { version = "0.8", optional = true, default-features = false, fea
 cc = { version = "1", optional = true }
 
 [dev-dependencies]
-fancy-regex = "0.20"
+fancy-regex = "0.21"
 libc = "0.2"
 regex = "1"
-serde_json = "1"
+serde_json = "1.0.157"
 
 # Only the benches use these: Criterion's default rayon feature and PCRE2's C
 # sources do not build for WebAssembly, so the wasm test job (ci.yml) leaves
