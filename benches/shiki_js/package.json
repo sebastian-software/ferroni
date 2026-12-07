@@ -4,8 +4,8 @@
   "type": "module",
   "description": "Records Shiki scanner calls (capture.mjs) and replays them through Shiki's JavaScript regex engine (replay.mjs)",
   "dependencies": {
-    "@shikijs/engine-javascript": "4.5.0",
-    "shiki": "4.5.0"
+    "@shikijs/engine-javascript": "4.6.0",
+    "shiki": "4.6.0"
   },
   "packageManager": "pnpm@12.21.0"
 }
