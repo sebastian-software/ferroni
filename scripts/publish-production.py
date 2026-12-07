@@ -169,9 +169,10 @@ def verify(directory, receipt, profile, catalog_path=None, engines=BASE_ENGINES,
     require(sha256(directory / "Cargo.lock") == context["cargo_lock_sha256"], "Checksum mismatch: Cargo.lock")
     verify_source_snapshot(directory / "source-snapshot.tar.gz", context["source_snapshot_sha256"], current_source)
     require(sha256(catalog_path) == context["corpus_sha256"], "Corpus checksum mismatch")
+    # Historical results describe the lock recorded and hashed by the run.
     if current_lock:
         require(sha256(ROOT / "Cargo.lock") == context["cargo_lock_sha256"], "The retained dependency lock differs from the current lock")
-    else:
+    elif current_source:
         verify_lock_additions((directory / "Cargo.lock").read_text(), (ROOT / "Cargo.lock").read_text())
     require((directory / "engine-inputs.toml").read_bytes() == (ROOT / "benches/battle_inputs.toml").read_bytes(), "Native engine pins differ from the current pins")
     with tarfile.open(directory / "source-snapshot.tar.gz") as archive:
