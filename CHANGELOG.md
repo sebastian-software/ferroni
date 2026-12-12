@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.10.0](https://github.com/sebastian-software/ferroni/compare/v2.9.2...v2.10.0) (2026-12-12)
+
+
+### Features
+
+* **docs:** present Ferroni with the shared magazine components ([#518](https://github.com/sebastian-software/ferroni/issues/518)) ([32b1e1f](https://github.com/sebastian-software/ferroni/commit/32b1e1fa86f7bd062bfc21632019d15da643799e))
+
 ## [2.9.2](https://github.com/sebastian-software/ferroni/compare/v2.9.1...v2.9.2) (2026-12-07)
 
 
