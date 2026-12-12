@@ -2,14 +2,13 @@
 import {
   MonoChapter,
   MonoCredit,
-  MonoMedia,
   MonoProofs,
   MonoSpread,
   MonoTerms,
   MonoWide,
 } from "ferramenta-family/monografie";
+import { limit } from "ferramenta-family/photography/ferroni";
 
-import patterns from "../art/ferroni-patterns.webp";
 import { version } from "../data/site.json";
 import { GuardrailCards } from "./guardrail-cards";
 import { PortMap } from "./port-map";
@@ -66,22 +65,11 @@ export function Prepared() {
         </p>
       }
     >
-      <MonoSpread layout="balanced">
-        <p>
-          Patterns that depend on captured text still resolve locally. If an entry is missing, the
-          scanner prepares it on demand.
-        </p>
-        <MonoMedia>
-          <img
-            src={patterns}
-            width={1250}
-            height={1000}
-            alt="Three pattern cassettes ready to load"
-            loading="lazy"
-          />
-        </MonoMedia>
-      </MonoSpread>
       <Stages />
+      <MonoCredit>
+        Patterns that depend on captured text still resolve locally. If an entry is missing, the
+        scanner prepares it on demand.
+      </MonoCredit>
     </MonoChapter>
   );
 }
@@ -129,6 +117,11 @@ export function Guardrails() {
   return (
     <MonoChapter
       id="fr-safety"
+      photo={{
+        ...limit,
+        position: "left",
+        alt: "A hand sets the mechanical stop that limits the pointer’s travel.",
+      }}
       label="07 / Untrusted input"
       title="Give a search a budget."
       lead={

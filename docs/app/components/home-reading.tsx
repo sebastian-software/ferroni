@@ -4,14 +4,12 @@ import {
   MonoCards,
   MonoChapter,
   MonoCredit,
-  MonoMedia,
   MonoSpread,
   MonoVerdict,
   MonoWide,
 } from "ferramenta-family/monografie";
+import { capture, scanner } from "ferramenta-family/photography/ferroni";
 
-import arm from "../art/ferroni-scanner.webp";
-import ribbon from "../art/ferroni-text.webp";
 import { CaptureSpecimen } from "./capture-specimen";
 import { FeatureSpecimens } from "./feature-specimens";
 import { featureCount, scannerSource, spelled } from "./home-specimen-data";
@@ -25,6 +23,11 @@ export function Explainer() {
   return (
     <MonoChapter
       id="fr-run"
+      photo={{
+        ...capture,
+        position: "left",
+        alt: "The reader underlines 2026, 09 and 26 separately, leaving the Date label untouched.",
+      }}
       label="01 / Named captures"
       tone="sheet"
       title="Move the day. Keep the date."
@@ -36,9 +39,6 @@ export function Explainer() {
         </p>
       }
     >
-      <MonoMedia>
-        <img src={ribbon} width={2200} height={360} alt="" loading="lazy" />
-      </MonoMedia>
       <CaptureSpecimen />
     </MonoChapter>
   );
@@ -112,6 +112,11 @@ export function Scanner() {
   return (
     <MonoChapter
       id="fr-scanner"
+      photo={{
+        ...scanner,
+        position: "right",
+        alt: "The lens isolates const, the first keyword on the line.",
+      }}
       label="04 / Editor integration"
       title="Which pattern wins?"
       tone="sheet"
@@ -122,27 +127,15 @@ export function Scanner() {
         </p>
       }
     >
-      <MonoSpread layout="trailing">
-        <MonoMedia>
-          <img
-            src={arm}
-            width={1400}
-            height={1100}
-            alt="The comparator’s movable scanning arm"
-            loading="lazy"
-          />
-        </MonoMedia>
-        <div>
-          <p>
-            Follow three searches across a line. Each starts where the previous match ended. Your
-            tokenizer decides which patterns enter the next search.
-          </p>
-          <p>
-            Switch to the line with ß. One letter takes two UTF-8 bytes but only one UTF-16 unit.
-            Ferroni reports both positions, so a JavaScript editor can highlight the right
-            character.
-          </p>
-        </div>
+      <MonoSpread layout="balanced">
+        <p>
+          On the first line, <code>const</code> wins. Search again from the end of that word to find
+          the string, then the comment. Your tokenizer chooses which patterns enter each search.
+        </p>
+        <p>
+          Switch to the line with ß. One letter takes two UTF-8 bytes but only one UTF-16 unit.
+          Ferroni reports both positions, so a JavaScript editor can highlight the right character.
+        </p>
       </MonoSpread>
       <ScannerWalkthrough />
       <ScannerCards />
