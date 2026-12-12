@@ -111,6 +111,14 @@ for (const route of routes) {
 }
 
 const home = await readFile(new URL("index.html", output), "utf8");
+const photographs = home.match(/<img [^>]*class="mono-photograph"[^>]*>/gu) ?? [];
+if (photographs.length !== 5 || new Set(photographs).size !== 5) {
+  throw new Error("Show the opening and four chapter photographs.");
+}
+for (const photo of photographs) {
+  requireFragment(photo, "960w", "Small photograph");
+  requireFragment(photo, "2160w", "Large photograph");
+}
 for (const part of ["mono-magazine", "mono-matrix", "mono-install", "fr-scan", "fr-pattern"]) {
   requireFragment(home, `class="${part}"`, "Interactive homepage");
 }

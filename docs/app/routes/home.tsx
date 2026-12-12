@@ -4,9 +4,11 @@ import type { ArdoMetaFunction } from "ardo/runtime";
 import {
   MonoActions,
   MonoChapter,
+  MonoPhotograph,
   MonoProductPage,
   MonoSpread,
 } from "ferramenta-family/monografie";
+import { opening, velocity } from "ferramenta-family/photography/ferroni";
 import { WORKSHOP } from "ferramenta-family/registry";
 
 import { summary } from "../components/benchmark-summary";
@@ -73,6 +75,10 @@ function Speed() {
         </>
       }
     >
+      <MonoPhotograph
+        {...velocity}
+        alt="A stream of printed lines rushing past the fixed pointer."
+      />
       <SpeedComparison
         after={
           <p>
@@ -88,8 +94,9 @@ function Speed() {
 
 const hero = {
   product: "ferroni",
+  photo: opening,
   instrumentLabel:
-    "A pattern comparator with three pattern cassettes and a copper scanning arm over a graduated text strip.",
+    "An optical reader marks matches in orange as a roll of printed text passes under its cast iron arch.",
   kicker: `Regular expressions for Rust / v${release}`,
   title: "Ferroni",
   subtitle: "Keep your Oniguruma patterns. Build with Cargo.",
