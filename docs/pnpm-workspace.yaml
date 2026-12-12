@@ -6,7 +6,6 @@ allowBuilds:
   unrs-resolver: false
 minimumReleaseAgeExclude:
   - ardo@6.6.0
-  - ferramenta-family@3.0.0
   - "@ferrolink/darwin-arm64@0.2.2"
   - "@ferrolink/darwin-x64@0.2.2"
   - "@ferrolink/linux-arm64-gnu@0.2.2"

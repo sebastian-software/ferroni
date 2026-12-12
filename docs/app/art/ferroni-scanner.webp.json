@@ -1,0 +1,11 @@
+{
+  "scene": "design/ferra/blender/heroes/ferroni.blend",
+  "sceneSha256": "7f238103fbc124d9e0e074ac006357ad8b4f8e22d944ed23f34b1142d9c527e4",
+  "source": "design/ferra/blender/ferroni_details.py",
+  "product": "ferroni",
+  "view": "scanner",
+  "direction": [-6, -8, 10],
+  "geometry": "1400x1100",
+  "sha256": "701158efc149a84f2a2aebfaa6aec4f909bad48c1e6ffb3e2286388199a1b555",
+  "generator": "Blender 5.3.1, Cycles, 48 samples"
+}

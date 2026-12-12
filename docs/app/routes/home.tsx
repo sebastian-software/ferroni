@@ -2,21 +2,17 @@
 import type { ArdoMetaFunction } from "ardo/runtime";
 
 import {
-  MonoAction,
-  MonoClosing,
-  MonoColophon,
-  MonoEngraving,
-  MonoOpening,
-  MonoPassage,
-  MonoSection,
-  MonoWide,
+  MonoActions,
+  MonoChapter,
+  MonoProductPage,
+  MonoSpread,
 } from "ferramenta-family/monografie";
 import { WORKSHOP } from "ferramenta-family/registry";
 
 import { summary } from "../components/benchmark-summary";
 import { Guardrails, Port, Prepared, Scope } from "../components/home-engine";
 import { Explainer, Scanner, Syntax } from "../components/home-reading";
-import { featureCount, spelled } from "../components/home-specimen-data";
+import { spelled } from "../components/home-specimen-data";
 import { SpeedComparison } from "../components/speed-comparison";
 import { rustVersion, version } from "../data/site.json";
 
@@ -34,59 +30,6 @@ export const handle = { layout: "bare" };
 
 const release = version.split(".").slice(0, 2).join(".");
 const runDay = summary.run.created_at.slice(0, 10);
-function Actions() {
-  return (
-    <>
-      <MonoAction href="/guide/getting-started" primary detail="cargo add ferroni">
-        Run your first match
-      </MonoAction>
-      <MonoAction href="/guide/scanner" detail="Scanner guide">
-        Build a scanner
-      </MonoAction>
-    </>
-  );
-}
-
-function Opening() {
-  return (
-    <MonoOpening
-      product="ferroni"
-      instrumentLabel="Ferroni's instrument: a pattern comparator on a machined steel plate, three book-like pattern cassettes beside a linear guide, and a carriage that holds a rust-brown contact tool over a recessed text ribbon."
-      kicker={`Ferroni ${release}, a regular-expression engine for Rust`}
-      title="Your Oniguruma patterns."
-      subtitle="Now in pure Rust, with the scanner editors rely on."
-      standfirst="Oniguruma reads the patterns behind TextMate grammars, PHP’s mbstring and jq. Its C project closed in April 2025. Ferroni continues it in Rust, ported function by function: lookbehind, backreferences and Unicode matching included, and no C compiler in your build."
-      actions={<Actions />}
-      facts={[
-        {
-          value: (
-            <>
-              <em>2,974</em> of 2,974
-            </>
-          ),
-          label: "upstream UTF-8 tests of Oniguruma",
-        },
-        {
-          value: (
-            <>
-              <em>12</em> of 12
-            </>
-          ),
-          label: "Oniguruma syntax modes",
-        },
-        {
-          value: (
-            <>
-              <em>{featureCount.ferroni}</em> of {featureCount.total}
-            </>
-          ),
-          label: "selected features, the only Rust engine",
-        },
-        { value: `Rust ${rustVersion}+`, label: "BSD-2-Clause, native and WebAssembly" },
-      ]}
-    />
-  );
-}
 /** How the speed figures were measured, from the published run. */
 function Conditions() {
   return (
@@ -96,7 +39,10 @@ function Conditions() {
         Run of {runDay} on Blacksmith VMs: macOS arm64 with 6 vCPU, Linux x86-64 with 4 vCPU.{" "}
         {summary.case_count} tasks from {summary.family_count} project families.
       </p>
-      <p>Every task must reproduce the output of its source project before it is timed.</p>
+      <p>
+        We took the tasks from Django, Rails, WordPress and eight other projects. Every task must
+        reproduce the output of its source project before it is timed.
+      </p>
       <p>
         Project families weigh equally. Each figure is a geometric mean of median task ratios over{" "}
         {spelled(summary.platforms[0].repetitions)} runs.
@@ -108,104 +54,134 @@ function Conditions() {
 
 function Speed() {
   return (
-    <MonoSection
+    <MonoChapter
       id="fr-speed"
-      title="Compile once. Put it to work."
-      standfirst="Reusing a compiled pattern, Ferroni matches faster than C Oniguruma, fancy-regex and Rust’s regex crate. PCRE2 with its JIT compiler is faster still, and C compiles patterns faster."
+      label="03 / Performance"
+      tone="graphite"
+      title="One pattern. A million lines."
+      lead={
+        <>
+          <p>
+            A log filter can spend all day looking for the same pattern. Compile it once and Ferroni
+            can reuse it on every line, without generating machine code at runtime.
+          </p>
+          <p>
+            On these workloads, Ferroni beats C Oniguruma, fancy-regex and Rust’s regex crate on
+            repeated searches. PCRE2 with JIT is faster still. Switch to compilation to see where C
+            Oniguruma wins.
+          </p>
+        </>
+      }
     >
-      <MonoPassage
-        note={{
-          figure: summary.case_count,
-          children: "regex tasks taken from Django, Rails, WordPress and eight other projects",
-        }}
-      >
-        <p>
-          A highlighter compiles its grammar’s patterns once, then runs them over every line of
-          every file it opens. A log filter compiles a pattern once and applies it to millions of
-          lines. That reuse is the work Ferroni is built for. It interprets compiled patterns and
-          generates no machine code while your program runs.
-        </p>
-      </MonoPassage>
-      <p>
-        Creating a pattern for one single search is a different job. There, compilation counts, and
-        C Oniguruma is quicker. Switch the chart to see both sides.
-      </p>
-      <MonoWide>
-        <SpeedComparison
-          after={
-            <p>
-              Each row compares only the tasks both engines can run.{" "}
-              <a href="/perf/regex-workloads">Every task, platform and timing</a>
-            </p>
-          }
-          conditions={<Conditions />}
-        />
-      </MonoWide>
-    </MonoSection>
+      <SpeedComparison
+        after={
+          <p>
+            Each row compares only the tasks both engines can run.{" "}
+            <a href="/perf/regex-workloads">Every task, platform and timing</a>
+          </p>
+        }
+        conditions={<Conditions />}
+      />
+    </MonoChapter>
   );
 }
 
-/** The work Ferroni continues, and who makes it. */
+const hero = {
+  product: "ferroni",
+  instrumentLabel:
+    "A pattern comparator with three pattern cassettes and a copper scanning arm over a graduated text strip.",
+  kicker: `Regular expressions for Rust / v${release}`,
+  title: "Ferroni",
+  subtitle: "Keep your Oniguruma patterns. Build with Cargo.",
+  pitch: (
+    <>
+      <p>
+        Bring a TextMate grammar or a log filter to Rust without rewriting its patterns. Ferroni
+        understands lookbehind, backreferences and Unicode, and includes the multi-pattern scanner
+        that code editors need.
+      </p>
+      <p>Run the same patterns natively and in WebAssembly. No C compiler required.</p>
+    </>
+  ),
+} as const;
+const install = {
+  label: "10 / Installation",
+  tone: "sheet",
+  title: (
+    <span id="fr-start">
+      <span id="work">Run your first match.</span>
+    </span>
+  ),
+  lead: (
+    <p>
+      From your Rust project, add Ferroni with Cargo. Start with the default crate for matching and
+      scanning. Choose prepared scanners to ship compiled grammars with your application.
+    </p>
+  ),
+  commands: [
+    { label: "Standard", value: "standard", command: "cargo add ferroni" },
+    {
+      label: "Prepared scanners",
+      value: "prepared",
+      command: "cargo add ferroni --features precompiled-eager",
+    },
+  ],
+} as const;
 function Origin() {
   return (
-    <section id="project-status" aria-label="Origin">
-      <div className="mono-axis">
-        <MonoColophon>
-          Ferroni continues K. Kosako’s Oniguruma, ported from its C source, and follows the Scanner
-          API and tests of Microsoft’s vscode-oniguruma. It is an independent continuation, not
-          affiliated with or endorsed by Oniguruma’s original author, and keeps its BSD-2-Clause
-          license. It is one of the Ferramenta engines, made by Sebastian Software in Mainz,
-          Germany.
-        </MonoColophon>
-      </div>
-    </section>
+    <MonoChapter
+      id="project-status"
+      label="09 / Origins"
+      title="The patterns outlived the project."
+      lead={
+        <p>
+          K. Kosako’s Oniguruma powers PHP’s mbstring, jq and the patterns in TextMate grammars.
+          When the C project closed in April 2025, those patterns were still running in editors and
+          applications around the world.
+        </p>
+      }
+    >
+      <MonoSpread layout="balanced">
+        <p>
+          Ferroni continues that work independently in Rust. Its scanner follows Microsoft’s
+          vscode-oniguruma API and tests. The original author has no affiliation with Ferroni and
+          has not endorsed it.
+        </p>
+        <p>
+          Part of <a href="https://ferramenta.dev">Ferramenta</a>, made by Sebastian Software in
+          Mainz, Germany. Ferroni {version} requires Rust {rustVersion} or newer and retains the
+          BSD-2-Clause license.
+        </p>
+      </MonoSpread>
+    </MonoChapter>
   );
 }
-
-/** The actions again, under the published anchors #fr-start and #work. */
-function Closing() {
-  return (
-    <div id="fr-start">
-      <MonoClosing
-        title={<span id="work">Put your patterns to work.</span>}
-        standfirst="Start with a working match, or go straight to the scanner for tokenizers and highlighters."
-        actions={<Actions />}
-        links={
-          <>
-            <a href="https://crates.io/crates/ferroni">crates.io</a>
-            <a href="https://docs.rs/ferroni">API reference</a>
-            <a href="https://github.com/sebastian-software/ferroni">GitHub repository</a>
-            <a href={WORKSHOP.consulting}>Integration and support</a>
-          </>
-        }
-      />
-    </div>
-  );
-}
-
 export default function HomePage() {
   return (
-    <>
-      <Opening />
-      <MonoEngraving seed={1} />
+    <MonoProductPage
+      hero={hero}
+      guide="/guide/getting-started"
+      install={install}
+      links={
+        <MonoActions>
+          <a href="/guide/getting-started">First match →</a>
+          <a href="/guide/scanner">Scanner guide →</a>
+          <a href="https://docs.rs/ferroni">API reference</a>
+          <a href="https://crates.io/crates/ferroni">crates.io</a>
+          <a href="https://github.com/sebastian-software/ferroni">GitHub</a>
+          <a href={WORKSHOP.consulting}>Integration and support</a>
+        </MonoActions>
+      }
+    >
       <Explainer />
-      <MonoEngraving seed={2} />
       <Syntax />
-      <MonoEngraving seed={3} />
       <Speed />
-      <MonoEngraving seed={4} />
       <Scanner />
-      <MonoEngraving seed={5} />
       <Prepared />
-      <MonoEngraving seed={6} />
       <Port />
-      <MonoEngraving seed={7} />
       <Guardrails />
-      <MonoEngraving seed={8} />
       <Scope />
-      <MonoEngraving seed={9} />
       <Origin />
-      <Closing />
-    </>
+    </MonoProductPage>
   );
 }

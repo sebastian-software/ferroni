@@ -111,7 +111,11 @@ for (const route of routes) {
 }
 
 const home = await readFile(new URL("index.html", output), "utf8");
+for (const part of ["mono-magazine", "mono-matrix", "mono-install", "fr-scan", "fr-pattern"]) {
+  requireFragment(home, `class="${part}"`, "Interactive homepage");
+}
 for (const id of [
+  "install",
   "fr-run",
   "fr-why",
   "fr-syntax",

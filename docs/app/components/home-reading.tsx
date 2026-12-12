@@ -2,13 +2,16 @@
 import {
   MonoCard,
   MonoCards,
+  MonoChapter,
   MonoCredit,
-  MonoPassage,
-  MonoSection,
+  MonoMedia,
+  MonoSpread,
   MonoVerdict,
   MonoWide,
 } from "ferramenta-family/monografie";
 
+import arm from "../art/ferroni-scanner.webp";
+import ribbon from "../art/ferroni-text.webp";
 import { CaptureSpecimen } from "./capture-specimen";
 import { FeatureSpecimens } from "./feature-specimens";
 import { featureCount, scannerSource, spelled } from "./home-specimen-data";
@@ -20,73 +23,52 @@ const capitalized = (text: string) => `${text[0].toUpperCase()}${text.slice(1)}`
 
 export function Explainer() {
   return (
-    <MonoSection id="fr-run" title="A pattern describes the text you want.">
-      <MonoPassage
-        note={{
-          term: "Regular expression",
-          children:
-            "A pattern that describes text: digits, words, repetition, what comes before and after.",
-        }}
-      >
+    <MonoChapter
+      id="fr-run"
+      label="01 / Named captures"
+      tone="sheet"
+      title="Move the day. Keep the date."
+      lead={
         <p>
-          A regular expression is a small language for finding text.{" "}
-          <code>{String.raw`\d{4}`}</code> means four digits. <code>(?&lt;year&gt;…)</code> gives
-          the part it found a name. Search boxes, form checks, log filters and code editors all
-          speak it. Most patterns are simple. Some need to look behind a label, refer back to a word
-          they already found, or recognize the letters of one script.
+          A log says <code>Date: 2026-09-26</code>. You want <code>26.09.2026</code>, with the label
+          left in place. A regular expression describes which pieces of the text to find. Naming
+          each piece lets you put them back in a different order.
         </p>
-      </MonoPassage>
-      <MonoPassage
-        note={{
-          side: "right",
-          term: "Oniguruma",
-          children:
-            "K. Kosako’s regex engine, written in C, behind TextMate grammars, PHP’s mbstring and jq.",
-        }}
-      >
-        <p>
-          Oniguruma is the engine many of those patterns were written for. It reads the TextMate
-          grammars that VS Code, Shiki and many other tools use to color code. It powers PHP’s
-          mbstring and the jq command-line tool. When its C project closed, those patterns lost
-          their maintained home.
-        </p>
-      </MonoPassage>
-      <p>
-        Ferroni gives them a new one in Rust: the same syntax and the same matches, behind an API
-        that feels familiar to Rust developers. Cargo builds it, for native targets and for
-        WebAssembly.
-      </p>
+      }
+    >
+      <MonoMedia>
+        <img src={ribbon} width={2200} height={360} alt="" loading="lazy" />
+      </MonoMedia>
       <CaptureSpecimen />
-    </MonoSection>
+    </MonoChapter>
   );
 }
 
 export function Syntax() {
   return (
-    <MonoSection
+    <MonoChapter
       id="fr-syntax"
-      title="Give your patterns room to work."
-      standfirst={`Look behind a label, repeat a word you found, select a script, fold ß into ss. ${capitalized(spelled(featureCount.total))} features, each checked by a test that runs.`}
-    >
-      <p>
-        Not every engine reads every pattern. Rust’s own <code>regex</code> crate leaves out
-        lookbehind and backreferences on purpose, so it can promise to finish in linear time. That
-        is the right choice for patterns that strangers type. For grammars and code written for
-        Oniguruma, a missing feature changes what a pattern means, or rejects it outright.
-      </p>
-      <MonoPassage
-        note={{
-          side: "right",
-          term: "Twelve syntax modes",
-          children:
-            "Oniguruma, Ruby, Perl, Python, Java, POSIX and more. Ferroni includes all twelve.",
-        }}
-      >
+      label="02 / Syntax"
+      title="What can a pattern ask for?"
+      lead={
         <p>
-          Ferroni passes every check in the comparison below, the only Rust engine that does. Each
-          match in the table is Ferroni’s real output for that pattern and text.
+          Find a word only if it follows a particular label. Spot a repeated word. Match Greek
+          letters or treat ß and ss as equivalent. Ferroni supports all twelve Oniguruma syntax
+          modes, including Ruby, Perl and Python.
         </p>
-      </MonoPassage>
+      }
+    >
+      <MonoSpread layout="balanced">
+        <p>
+          Rust’s <code>regex</code> crate leaves out lookbehind and backreferences to guarantee
+          linear time. A grammar that relies on either needs an engine that understands both.
+        </p>
+        <p>
+          {capitalized(spelled(featureCount.total))} features, each checked with real text. Ferroni
+          is the only Rust engine here that passes all {featureCount.ferroni}. The highlighted text
+          is the match it returned.
+        </p>
+      </MonoSpread>
       <MonoWide>
         <FeatureSpecimens />
         <MonoCredit>
@@ -95,7 +77,7 @@ export function Syntax() {
           <a href="/perf/regex-workloads#syntax-coverage">full syntax comparison</a>.
         </MonoCredit>
       </MonoWide>
-    </MonoSection>
+    </MonoChapter>
   );
 }
 
@@ -128,32 +110,42 @@ function ScannerCards() {
 
 export function Scanner() {
   return (
-    <MonoSection
+    <MonoChapter
       id="fr-scanner"
-      title="Your next highlighter starts here."
-      standfirst="Give the scanner a set of patterns and ask which one matches next. You handle the grammar; Ferroni handles the regex work."
-    >
-      <p>
-        Syntax highlighting repeats one small race thousands of times per file. At each position,
-        every pattern the grammar allows right now is tried, and the earliest match wins. The next
-        search starts where that match ended. Ferroni’s Scanner follows the model of
-        vscode-oniguruma, the engine inside VS Code’s highlighting.
-      </p>
-      <MonoPassage
-        note={{
-          side: "right",
-          term: "UTF-16 positions",
-          children:
-            "Editors written in JavaScript count text in UTF-16 units, not bytes. The scanner reports both.",
-        }}
-      >
+      label="04 / Editor integration"
+      title="Which pattern wins?"
+      tone="sheet"
+      lead={
         <p>
-          The positions come back the way an editor counts them. On a plain ASCII line, bytes and
-          UTF-16 units agree. Add one ß and they part ways; switch to the second line to see it.
+          A code editor needs to decide what to color next. Give Ferroni the patterns that apply at
+          the cursor. The scanner finds the earliest match and tells you which pattern found it.
         </p>
-      </MonoPassage>
+      }
+    >
+      <MonoSpread layout="trailing">
+        <MonoMedia>
+          <img
+            src={arm}
+            width={1400}
+            height={1100}
+            alt="The comparator’s movable scanning arm"
+            loading="lazy"
+          />
+        </MonoMedia>
+        <div>
+          <p>
+            Follow three searches across a line. Each starts where the previous match ended. Your
+            tokenizer decides which patterns enter the next search.
+          </p>
+          <p>
+            Switch to the line with ß. One letter takes two UTF-8 bytes but only one UTF-16 unit.
+            Ferroni reports both positions, so a JavaScript editor can highlight the right
+            character.
+          </p>
+        </div>
+      </MonoSpread>
       <ScannerWalkthrough />
       <ScannerCards />
-    </MonoSection>
+    </MonoChapter>
   );
 }
