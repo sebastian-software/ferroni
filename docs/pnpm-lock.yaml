@@ -189,8 +189,8 @@ importers:
         specifier: ^6.6.0
         version: 6.9.1(@types/node@26.6.2)(esbuild@0.27.3)(jiti@2.7.0)(lightningcss@1.33.0)(supports-color@9.4.0)(typescript@6.0.3)
       ferramenta-family:
-        specifier: 3.0.0
-        version: 3.0.0(ardo@6.9.1(@types/node@26.6.2)(esbuild@0.27.3)(jiti@2.7.0)(lightningcss@1.33.0)(supports-color@9.4.0)(typescript@6.0.3))(react@19.3.1)
+        specifier: github:sebastian-software/ferramenta#a4971bbd0790c07268fe854aa53f45cbd3e72ebf&path:/packages/family
+        version: https://codeload.github.com/sebastian-software/ferramenta/tar.gz/a4971bbd0790c07268fe854aa53f45cbd3e72ebf#path:/packages/family(ardo@6.9.1(@types/node@26.6.2)(esbuild@0.27.3)(jiti@2.7.0)(lightningcss@1.33.0)(supports-color@9.4.0)(typescript@6.0.3))(react@19.3.1)
     devDependencies:
       eslint:
         specifier: ^10.12.0
@@ -2971,8 +2971,9 @@ packages:
       picomatch:
         optional: true
 
-  ferramenta-family@3.0.0:
-    resolution: {integrity: sha512-NjDHQLrBFORAXR+cBsYMFZ/oqdBvimgeTrTJBK8rQoUM1FhJLiUwwFhrOJOpt5W9SjKYh41eivG4h/yxpR7Jjw==}
+  ferramenta-family@https://codeload.github.com/sebastian-software/ferramenta/tar.gz/a4971bbd0790c07268fe854aa53f45cbd3e72ebf#path:/packages/family:
+    resolution: {gitHosted: true, integrity: sha512-5JGVRWKlXrDSxIMseIqcvBcLiC7F9mihdoDbSm5yLPdced9bRo+K2ODDNKuTGH6oQXe5jkfQh3PoDrdlDKpNCg==, path: /packages/family, tarball: https://codeload.github.com/sebastian-software/ferramenta/tar.gz/a4971bbd0790c07268fe854aa53f45cbd3e72ebf}
+    version: 3.0.0
     engines: {node: '>=22.22.0'}
     peerDependencies:
       ardo: ^6.4.1
@@ -7236,7 +7237,7 @@ snapshots:
     optionalDependencies:
       picomatch: 4.0.7
 
-  ferramenta-family@3.0.0(ardo@6.9.1(@types/node@26.6.2)(esbuild@0.27.3)(jiti@2.7.0)(lightningcss@1.33.0)(supports-color@9.4.0)(typescript@6.0.3))(react@19.3.1):
+  ferramenta-family@https://codeload.github.com/sebastian-software/ferramenta/tar.gz/a4971bbd0790c07268fe854aa53f45cbd3e72ebf#path:/packages/family(ardo@6.9.1(@types/node@26.6.2)(esbuild@0.27.3)(jiti@2.7.0)(lightningcss@1.33.0)(supports-color@9.4.0)(typescript@6.0.3))(react@19.3.1):
     dependencies:
       ardo: 6.9.1(@types/node@26.6.2)(esbuild@0.27.3)(jiti@2.7.0)(lightningcss@1.33.0)(supports-color@9.4.0)(typescript@6.0.3)
       react: 19.3.1

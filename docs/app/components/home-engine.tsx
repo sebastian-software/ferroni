@@ -1,13 +1,15 @@
 // cspell:words Onigmo
 import {
+  MonoChapter,
   MonoCredit,
-  MonoPassage,
+  MonoMedia,
   MonoProofs,
-  MonoSection,
+  MonoSpread,
   MonoTerms,
   MonoWide,
 } from "ferramenta-family/monografie";
 
+import patterns from "../art/ferroni-patterns.webp";
 import { version } from "../data/site.json";
 import { GuardrailCards } from "./guardrail-cards";
 import { PortMap } from "./port-map";
@@ -23,128 +25,144 @@ const PROOFS = [
 
 /* The home page's engine chapters: prepared archives, the port, guardrails, scope. */
 
+function Stages() {
+  return (
+    <MonoTerms
+      prose
+      columns={3}
+      items={[
+        {
+          term: "At build time",
+          description:
+            "Prepare the static scanner sets and export compiled programs with their group instructions.",
+        },
+        {
+          term: "In your release",
+          description:
+            "Commit, embed or serve the paired archives. Native and WebAssembly builds read the same files.",
+        },
+        {
+          term: "On each start",
+          description:
+            "Decode the programs and groups you request. Search caches stay local to the process.",
+        },
+      ]}
+    />
+  );
+}
 export function Prepared() {
   return (
-    <MonoSection id="fr-precompiled" title="Prepare once. Load across starts.">
-      <p>
-        A highlighter loads the same grammars every time it starts, and preparing their patterns
-        costs time on every start. With the optional <code>precompiled-eager</code> feature, that
-        preparation moves into your build. Export it once, ship it with your application, and load
-        only the parts a document needs. Patterns that depend on captured text still resolve
-        locally, and anything missing falls back to normal preparation.
-      </p>
-      <MonoWide>
-        <MonoTerms
-          prose
-          columns={3}
-          items={[
-            {
-              term: "At build time",
-              description:
-                "Prepare the static scanner sets and export compiled programs with their group instructions.",
-            },
-            {
-              term: "In your release",
-              description:
-                "Commit, embed or serve the paired archives. Native and WebAssembly builds read the same files.",
-            },
-            {
-              term: "On each start",
-              description:
-                "Decode the programs and groups you request. Search caches stay local to the process.",
-            },
-          ]}
-        />
-      </MonoWide>
-    </MonoSection>
+    <MonoChapter
+      id="fr-precompiled"
+      label="05 / Startup"
+      title="Ship the work you’ve already done."
+      lead={
+        <p>
+          A highlighter opens the same grammars on every launch. The optional{" "}
+          <a href="/guide/precompiled-eager">
+            <code>precompiled-eager</code>
+          </a>{" "}
+          feature moves the work of preparing static patterns into your build.
+        </p>
+      }
+    >
+      <MonoSpread layout="balanced">
+        <p>
+          Patterns that depend on captured text still resolve locally. If an entry is missing, the
+          scanner prepares it on demand.
+        </p>
+        <MonoMedia>
+          <img
+            src={patterns}
+            width={1250}
+            height={1000}
+            alt="Three pattern cassettes ready to load"
+            loading="lazy"
+          />
+        </MonoMedia>
+      </MonoSpread>
+      <Stages />
+    </MonoChapter>
   );
 }
 
 export function Port() {
   return (
-    <MonoSection
+    <MonoChapter
       id="fr-why"
-      title="Ported function by function."
-      standfirst="Bindings would keep the C code. A new engine would change what grammars match. Ferroni ports the original instead."
+      label="06 / Compatibility"
+      tone="sheet"
+      title="Same pattern. Same positions."
+      lead={
+        <p>
+          A match one byte off can change the color of the rest of a file. Ferroni checks the exact
+          offsets from Oniguruma’s UTF-8 tests, then runs the scanner cases from vscode-oniguruma.
+        </p>
+      }
     >
-      <MonoPassage
-        note={{
-          term: "A port",
-          children: "The same program, rewritten in another language with the same structure.",
-        }}
-      >
-        <p>
-          Every C source file of Oniguruma has one Rust module, with the same function names and
-          control flow. When a test fails, the corresponding C function is one search away. A fix
-          upstream can be compared line by line. The idiomatic Rust API, the scanner and the
-          guardrails sit beside the port and do not change how a pattern matches.
-        </p>
-      </MonoPassage>
-      <PortMap />
-      <MonoCredit className="fr-port-credit">
-        Eight of thirteen modules shown.{" "}
-        <a href="/guide/compatibility#how-the-port-maps-to-c">The complete mapping</a>
-      </MonoCredit>
-      <MonoPassage
-        note={{
-          side: "right",
-          term: "Unicode 18.0",
-          children:
-            "Ferroni’s tables come from the current Unicode release; C’s last release ships 16.0.",
-        }}
-      >
-        <p>
-          Then the original’s own tests decide. Every test in Oniguruma’s suite that targets UTF-8
-          is ported case by case, with the same patterns, texts and expected positions, and
-          vscode-oniguruma’s scanner tests join them. Where Ferroni differs on purpose, the
-          difference is written down: newer Unicode tables, and a backtracking stack that stops at a
-          limit instead of running out of memory.
-        </p>
-      </MonoPassage>
-      <MonoProofs items={PROOFS} />
-    </MonoSection>
+      <MonoSpread layout="balanced">
+        <div>
+          <p>
+            The Rust port follows the C modules function by function. When a case fails, you can
+            compare the parser, compiler or matching machine with the original implementation.
+          </p>
+          <PortMap />
+          <MonoCredit className="fr-port-credit">
+            Eight of thirteen modules shown.{" "}
+            <a href="/guide/compatibility#how-the-port-maps-to-c">The complete mapping</a>
+          </MonoCredit>
+        </div>
+        <div>
+          <p>
+            All 2,974 upstream UTF-8 cases pass. The{" "}
+            <a href="/guide/compatibility">compatibility guide</a> documents deliberate differences,
+            including Unicode 18.0 tables and a bounded backtracking stack.
+          </p>
+          <MonoProofs items={PROOFS} />
+        </div>
+      </MonoSpread>
+    </MonoChapter>
   );
 }
 
 export function Guardrails() {
   return (
-    <MonoSection
+    <MonoChapter
       id="fr-safety"
-      title="Powerful patterns. Practical guardrails."
-      standfirst="Backtracking makes expressive patterns possible. Limits keep that work in hand when the text comes from outside."
-    >
-      <p>
-        A backtracking engine tries one way to match, and when it fails, it goes back and tries
-        another. That is what makes lookbehind and backreferences possible. With an unlucky pattern
-        and hostile text, the number of ways explodes. Ferroni flags such patterns when they
-        compile, can refuse them outright, and stops any search at a time or retry limit you set.
-        Only Rust’s <code>regex</code> crate guarantees linear time; choose it when you need that
-        guarantee.
-      </p>
-      <MonoPassage note={{ figure: "10", children: "unsafe sites, all linking parse-tree nodes" }}>
+      label="07 / Untrusted input"
+      title="Give a search a budget."
+      lead={
         <p>
-          Buffer and string processing use safe Rust. The remaining unsafe code links parse-tree
-          nodes under a documented policy. Four fuzzers exercise compilation, matching and the
-          scanner on every pull request.
+          When one match fails, a backtracking engine tries another route. A short pattern can leave
+          it with an enormous number of routes to explore. Ferroni can warn you at compile time,
+          reject risky patterns or stop a search at a limit you set.
         </p>
-      </MonoPassage>
+      }
+    >
       <GuardrailCards />
       <MonoCredit>
         Real output of ferroni {version}. In browser WebAssembly there is no clock: use a retry
         limit there. <a href="/guide/untrusted-input">Untrusted input</a>
       </MonoCredit>
-    </MonoSection>
+    </MonoChapter>
   );
 }
 
 export function Scope() {
   return (
-    <MonoSection id="fr-fit" title="A clear scope. A deliberate fit.">
-      <p>
-        Choose Ferroni when Oniguruma’s syntax matters to you. Keep your application’s encodings,
-        runtime and safety needs in view: the port covers two of Oniguruma’s 29 encodings, and it
-        leaves out the POSIX and GNU interfaces.
-      </p>
+    <MonoChapter
+      id="fr-fit"
+      label="08 / Choosing an engine"
+      tone="sheet"
+      title="Where Ferroni fits."
+      lead={
+        <p>
+          Choose Ferroni for Oniguruma syntax and editor scanning. For a guaranteed linear running
+          time, consider Rust’s <code>regex</code> crate. For legacy encodings or the POSIX and GNU
+          interfaces, check the <a href="/guide/compatibility">port’s limits</a> first.
+        </p>
+      }
+    >
       <MonoWide>
         <MonoTerms
           prose
@@ -170,6 +188,6 @@ export function Scope() {
           ]}
         />
       </MonoWide>
-    </MonoSection>
+    </MonoChapter>
   );
 }
