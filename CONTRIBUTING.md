@@ -558,6 +558,21 @@ once a year, in a single change:
 
    Because Ferroni is past 1.0, release-please turns that into a minor release.
 
+## Publishing a release
+
+When a Release Please pull request merges, Release Please creates a
+`v<version>` tag and GitHub release. The workflow dispatches publication on
+that tag. It verifies the tag is a published release from `main` and that the
+crate version matches before authenticating to crates.io through Trusted
+Publishing in the `crates-release` environment.
+
+To retry a failed publication, dispatch on the original release tag and pass
+the same tag as input.
+
+```bash
+gh workflow run publish.yml --ref v2.9.2 -f tag=v2.9.2
+```
+
 ## Guidelines
 
 1. **Read the ADRs first.** The ADRs live in `docs/app/routes/adr/` and are

@@ -4,13 +4,18 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to (re)publish, for example v2.9.2"
+        required: true
+        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: publish-${{ github.repository }}-${{ github.ref }}
-  cancel-in-progress: false
+  group: publish-${{ github.repository }}
+  queue: max
 
 env:
   CARGO_TERM_COLOR: always
@@ -20,6 +25,7 @@ jobs:
     name: Release please
     if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       actions: write
       contents: write
@@ -36,32 +42,45 @@ jobs:
           # not trigger workflow runs on the events it creates.
           token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
       - name: Start publication on the release tag
-        if: steps.release.outputs.tag_name != ''
+        if: steps.release.outputs.releases_created == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ steps.release.outputs.tag_name }}
-        run: gh workflow run publish.yml --repo "$GITHUB_REPOSITORY" --ref "$RELEASE_TAG"
+        run: gh workflow run publish.yml --repo "$GITHUB_REPOSITORY" --ref "$RELEASE_TAG" -f tag="$RELEASE_TAG"
 
   verify-release:
     if: ${{ github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/tags/v') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    outputs:
+      sha: ${{ steps.source.outputs.sha }}
+      tag: ${{ inputs.tag }}
     steps:
+      - name: Require the exact release tag
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          [[ "$RELEASE_TAG" == v* && "$GITHUB_REF" == "refs/tags/$RELEASE_TAG" ]]
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - name: Verify the tag is a published release from main
+        id: source
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           git merge-base --is-ancestor HEAD origin/main
-          gh release view "$GITHUB_REF_NAME" --json isDraft --jq '.isDraft' | grep -Fx false
+          gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json tagName,isDraft \
+            --jq 'select(.isDraft == false) | .tagName' | grep -Fx "$GITHUB_REF_NAME"
+          printf 'sha=%s\n' "$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
   publish-crate:
     name: Publish to crates.io
     needs: verify-release
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     environment: crates-release
     permissions:
       contents: read
@@ -73,13 +92,14 @@ jobs:
       # manual retry runs after the release commit, and main may have moved on.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ needs.verify-release.outputs.sha }}
+          persist-credentials: false
       - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
         with:
           toolchain: stable
       - name: Verify the manifest version matches the tag
         env:
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ needs.verify-release.outputs.tag }}
         run: |
           package_id="$(cargo pkgid)"
           version="${package_id##*[#@]}"

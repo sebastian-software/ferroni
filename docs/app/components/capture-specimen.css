@@ -12,7 +12,9 @@
   gap: 6px;
   padding: 4px 2px 0;
   border-radius: 2px;
-  cursor: default;
+  border: 0;
+  background: transparent;
+  text-align: left;
   transition: background 0.18s ease;
 }
 .fr-token code {
@@ -114,4 +116,8 @@
   .fr-out li {
     transition: none;
   }
+}
+
+button.fr-token {
+  cursor: pointer;
 }

@@ -22,19 +22,25 @@ function Token({ token, active, setActive }: Highlight & { token: PatternToken }
   const hide = () => {
     setActive(undefined);
   };
-  const interactive = group !== undefined;
-  return (
-    <span
-      className={classes("fr-token", interactive ? undefined : "fr-literal", lit(active, group))}
-      tabIndex={interactive ? 0 : undefined}
-      onMouseEnter={interactive ? show : undefined}
-      onFocus={interactive ? show : undefined}
-      onMouseLeave={hide}
-      onBlur={hide}
-    >
+  const content = (
+    <>
       <code>{token.text}</code>
       <small>{token.label}</small>
-    </span>
+    </>
+  );
+  if (group === undefined) return <span className="fr-token fr-literal">{content}</span>;
+  return (
+    <button
+      type="button"
+      className={classes("fr-token", lit(active, group))}
+      onClick={show}
+      onFocus={show}
+      onBlur={hide}
+      onMouseEnter={show}
+      onMouseLeave={hide}
+    >
+      {content}
+    </button>
   );
 }
 
@@ -99,8 +105,8 @@ export function CaptureSpecimen() {
         <Found active={active} />
       </MonoFacing>
       <MonoCaption>
-        Real output of ferroni {version}. Point at a group in the pattern to see what it found. The
-        lookbehind requires the label without including it in the match.
+        Real output of ferroni {version}. Tap or focus a group in the pattern to see what it found.
+        The lookbehind requires the label without including it in the match.
       </MonoCaption>
     </MonoWide>
   );
