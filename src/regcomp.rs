@@ -11495,6 +11495,8 @@ fn compile_parsed(
 
     // Add OP_END
     add_op(reg, OpCode::End, OperationPayload::None);
+    // C: ops_resize(reg, reg->ops_used), so the program keeps no spare capacity.
+    reg.ops.shrink_to_fit();
 
     // If callouts exist, set push_mem_end (C: callout_num != 0 → push_mem_end = push_mem_start)
     if let Some(ref ext) = reg.extp {
