@@ -976,7 +976,7 @@ pub(crate) fn compile_cclass_node(cc: &CClassNode, reg: &mut RegexType) -> i32 {
             reg,
             opcode,
             OperationPayload::CClassMix {
-                mb: mb_data,
+                mb: crate::shared_tables::class_ranges(mb_data),
                 bsp: Box::new(cc.bs),
             },
         );
@@ -993,7 +993,13 @@ pub(crate) fn compile_cclass_node(cc: &CClassNode, reg: &mut RegexType) -> i32 {
             .map(|b| bbuf_to_u32_vec(&b.data))
             .unwrap_or_default();
         let mb_data = multibyte_only_ranges(mb_data, reg.enc);
-        add_op(reg, opcode, OperationPayload::CClassMb { mb: mb_data });
+        add_op(
+            reg,
+            opcode,
+            OperationPayload::CClassMb {
+                mb: crate::shared_tables::class_ranges(mb_data),
+            },
+        );
     } else {
         // Single-byte only
         let opcode = if cc.is_not() {
@@ -1529,7 +1535,7 @@ fn compile_cclass_star_node(cc: &CClassNode, reg: &mut RegexType) -> i32 {
                 OpCode::CClassMixStar
             },
             OperationPayload::CClassMix {
-                mb: mb_data,
+                mb: crate::shared_tables::class_ranges(mb_data),
                 bsp: Box::new(cc.bs),
             },
         );
@@ -1547,7 +1553,9 @@ fn compile_cclass_star_node(cc: &CClassNode, reg: &mut RegexType) -> i32 {
             } else {
                 OpCode::CClassMbStar
             },
-            OperationPayload::CClassMb { mb: mb_data },
+            OperationPayload::CClassMb {
+                mb: crate::shared_tables::class_ranges(mb_data),
+            },
         );
     } else {
         let bs = single_byte_cclass_bits(cc, reg.enc);
@@ -10948,7 +10956,7 @@ fn set_optimize_exact(reg: &mut RegexType, e: &OptStr) -> i32 {
         if r != 0 {
             return r;
         }
-        reg.map = Some(map);
+        reg.map = Some(crate::shared_tables::byte_map(*map));
         reg.optimize = if allow_reverse {
             OptimizeType::StrFast
         } else {
@@ -10971,7 +10979,7 @@ fn set_optimize_exact(reg: &mut RegexType, e: &OptStr) -> i32 {
 }
 
 fn set_optimize_map(reg: &mut RegexType, m: &OptMap) {
-    reg.map = Some(Box::new(m.map));
+    reg.map = Some(crate::shared_tables::byte_map(m.map));
     reg.optimize = OptimizeType::Map;
     reg.dist_min = m.mm.min;
     reg.dist_max = m.mm.max;
@@ -11159,12 +11167,12 @@ fn set_optimize_info_from_tree(root: &Node, reg: &mut RegexType, scan_env: &Pars
     // choice potentially overwrites reg.map with BMH skip table data.
     // Only a map at distance 0 holds every byte a match can start with.
     if opt.map.value > 0 && opt.map.mm.max == 0 {
-        reg.first_byte_map = Some(Box::new(opt.map.map));
+        reg.first_byte_map = Some(crate::shared_tables::byte_map(opt.map.map));
     }
     // A `start_dispatch` entry is dispatched by these bytes, and so is an
     // entry whose extra start map was too weak to search.
     if let Some(start_bytes) = start_bytes {
-        reg.first_byte_map = Some(Box::new(start_bytes));
+        reg.first_byte_map = Some(crate::shared_tables::byte_map(start_bytes));
     }
 
     if opt.sb.len > 0 || opt.sm.len > 0 {

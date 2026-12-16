@@ -105,6 +105,19 @@ impl<T: Wire> Wire for Vec<T> {
         T::read_vec(input, len)
     }
 }
+/// Written as the `Vec` it was made from, so the format does not change.
+impl<T: Wire> Wire for std::sync::Arc<[T]> {
+    fn write(&self, out: &mut Vec<u8>) -> Result<()> {
+        self.len().write(out)?;
+        for value in self.iter() {
+            value.write(out)?;
+        }
+        Ok(())
+    }
+    fn read(input: &mut Reader<'_>) -> Result<Self> {
+        Vec::<T>::read(input).map(Into::into)
+    }
+}
 impl<T: Wire, const N: usize> Wire for [T; N] {
     fn write(&self, out: &mut Vec<u8>) -> Result<()> {
         for value in self {

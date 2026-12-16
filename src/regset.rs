@@ -5012,13 +5012,13 @@ mod tests {
             Operation {
                 opcode: OpCode::CClassMb,
                 payload: OperationPayload::CClassMb {
-                    mb: vec![1, 0xE9, 0xE9],
+                    mb: vec![1, 0xE9, 0xE9].into(),
                 },
             },
             Operation {
                 opcode: OpCode::CClassMix,
                 payload: OperationPayload::CClassMix {
-                    mb: vec![1, 0xE9, 0xE9],
+                    mb: vec![1, 0xE9, 0xE9].into(),
                     bsp: Box::new([0; BITSET_REAL_SIZE]),
                 },
             },

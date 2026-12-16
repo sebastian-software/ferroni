@@ -447,7 +447,7 @@ fn add_char_class(
 
 /// Start bytes derived from the bytecode (`derive_start_byte_map`).
 pub(crate) struct SearchStartMap {
-    pub(crate) bytes: [u8; CHAR_MAP_SIZE],
+    pub(crate) bytes: std::sync::Arc<[u8; CHAR_MAP_SIZE]>,
     /// The backtracks an attempt at an excluded byte counts before it fails:
     /// the jumps of guarded pushes in front of the first character
     /// instruction, plus its failure. Skipping the attempt is unobservable
@@ -751,7 +751,7 @@ fn plan_start_map(reg: &RegexType) -> Option<SearchStartMap> {
     }
     let miss_retries = miss_retries(reg, &bytes)?;
     Some(SearchStartMap {
-        bytes,
+        bytes: crate::shared_tables::byte_map(bytes),
         miss_retries,
         in_windows: reg.dist_max != 0 && reg.dist_max != INFINITE_LEN,
     })

@@ -10734,7 +10734,7 @@ fn onig_search_inner_core_impl<const WINDOW_SCAN: bool>(
                         .search_start_map
                         .as_deref()
                         .filter(|map| start_map_applies(map, find_longest, msa))
-                        .map(|map| &map.bytes);
+                        .map(|map| &*map.bytes);
                 }
             }
         }
@@ -14916,7 +14916,7 @@ mod tests {
                     .iter()
                     .find_map(|op| match &op.payload {
                         OperationPayload::CClassMb { mb }
-                        | OperationPayload::CClassMix { mb, .. } => Some(mb.as_slice()),
+                        | OperationPayload::CClassMix { mb, .. } => Some(&mb[..]),
                         _ => None,
                     })
                     .expect("property must compile to a multibyte class");
