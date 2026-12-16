@@ -99,15 +99,13 @@ const hero = {
     "An optical reader marks matches in orange as a roll of printed text passes under its cast iron arch.",
   kicker: `Regular expressions for Rust / v${release}`,
   title: "Ferroni",
-  subtitle: "Keep your Oniguruma patterns. Build with Cargo.",
+  subtitle: "Keep your patterns. Search faster.",
   pitch: (
     <>
-      <p>
-        Bring a TextMate grammar or a log filter to Rust without rewriting its patterns. Ferroni
-        understands lookbehind, backreferences and Unicode, and includes the multi-pattern scanner
-        that code editors need.
-      </p>
-      <p>Run the same patterns natively and in WebAssembly. No C compiler required.</p>
+      Bring your Oniguruma patterns to Rust, lookbehind and all. Ferroni scans for several patterns
+      at once and builds with Cargo alone. In our tests, Ferroni took less time than the original
+      Oniguruma engine to search repeatedly with the same compiled patterns.{" "}
+      <a href="#fr-speed">See where each engine wins&nbsp;↓</a>
     </>
   ),
 } as const;
