@@ -104,6 +104,14 @@ for (const route of routes) {
   if (route !== "/" && !html.includes('class="mono mono-docs')) {
     throw new Error(`${route} must stand on the Monografie documentation page.`);
   }
+  // Rust and pattern examples must reach Ferriki. Diagnostics and text diagrams stay literal.
+  for (const [block] of html.matchAll(/<pre\b[^>]*>[\s\S]*?<\/pre>/gu)) {
+    if (block.includes("data-output=") || block.includes('class="language-text"')) continue;
+    if (!/<span [^>]*(?:color:|--shiki-light:)/u.test(block))
+      throw new Error(
+        `${route} contains an example without syntax highlighting: ${block.slice(0, 100)}`,
+      );
+  }
   const leftovers = ferraClasses(html);
   if (leftovers.length > 0) {
     throw new Error(`${route} still renders ${JSON.stringify([...new Set(leftovers)])}.`);

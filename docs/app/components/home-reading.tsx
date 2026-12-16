@@ -12,7 +12,8 @@ import { capture, scanner } from "ferramenta-family/photography/ferroni";
 
 import { CaptureSpecimen } from "./capture-specimen";
 import { FeatureSpecimens } from "./feature-specimens";
-import { featureCount, scannerSource, spelled } from "./home-specimen-data";
+import { Highlighted } from "./highlighted";
+import { featureCount, spelled } from "./home-specimen-data";
 import { ScannerWalkthrough } from "./scanner-walkthrough";
 
 const capitalized = (text: string) => `${text[0].toUpperCase()}${text.slice(1)}`;
@@ -91,7 +92,9 @@ function ScannerCards() {
           title="The same scanner in Rust"
           api="Scanner::new, find_next_match"
         >
-          <pre>{scannerSource}</pre>
+          <pre>
+            <Highlighted name="scanner" />
+          </pre>
         </MonoCard>
         <MonoCard title="Underneath Ferriki" api="Shiki-compatible highlighting">
           <MonoVerdict style={{ marginTop: 0 }}>

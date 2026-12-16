@@ -98,21 +98,3 @@ export const dateText: TextPart[] = (() => {
   if (position < input.length) parts.push({ start: position, text: input.slice(position) });
   return parts;
 })();
-
-/** The Rust that runs the walkthrough's scanner, built from its patterns. */
-export const scannerSource = [
-  "use ferroni::prelude::*;",
-  "",
-  "let mut scanner = Scanner::new(&[",
-  ...specimens.scanner.patterns.map(
-    (pattern) => `    ${pattern.includes('"') ? `r#"${pattern}"#` : `r"${pattern}"`},`,
-  ),
-  "])?;",
-  "",
-  "let mut from = 0;",
-  "while let Some(m) = scanner.find_next_match(line, from, ScannerFindOptions::NONE) {",
-  "    let hit = &m.captures()[0];",
-  "    // m.index is the winning pattern, hit.start..hit.end the match",
-  "    from = hit.end;",
-  "}",
-].join("\n");

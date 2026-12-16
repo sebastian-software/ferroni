@@ -9,3 +9,6 @@ build
 # Ardo generated files
 app/routes.ts
 app/routes/api-reference/
+
+# Generated for dev, typecheck and production builds.
+/app/data/syntax.json
