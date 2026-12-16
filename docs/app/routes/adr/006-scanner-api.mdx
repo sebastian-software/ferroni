@@ -37,7 +37,7 @@ Add a `Scanner` API (`src/scanner.rs`) that wraps Ferroni's C-ported `RegSet` in
 
 ### Layering
 
-```
+```text
   Scanner (public API, vscode-oniguruma-compatible)
     └── RegSet (C-ported internal, ADR-001)
          └── onig_search / onig_match (C-ported VM, ADR-001)

@@ -1,6 +1,7 @@
 import { MonoCard, MonoCards, MonoWide } from "ferramenta-family/monografie";
 
 import specimens from "../data/home-specimens.json";
+import { Highlighted } from "./highlighted";
 import "./guardrail-cards.css";
 
 const { guardrails } = specimens;
@@ -14,22 +15,24 @@ export function GuardrailCards() {
           title="A risky pattern, flagged"
           api={`Regex::new(r"${guardrails.pattern}").backtracking_warnings()`}
         >
-          <pre>{guardrails.warnings.join("\n")}</pre>
+          <pre data-output="">{guardrails.warnings.join("\n")}</pre>
         </MonoCard>
         <MonoCard title="Refused when users supply it" api="reject_backtracking_risks(true)">
           <pre>
-            {`Regex::builder(r"${guardrails.pattern}")\n    .reject_backtracking_risks(true)\n    .build()`}
+            <Highlighted name="strict" />
           </pre>
-          <pre className="fr-guard-error">Err: {guardrails.strictError}</pre>
+          <pre data-output="" className="fr-guard-error">
+            Err: {guardrails.strictError}
+          </pre>
         </MonoCard>
         <MonoCard
           title="A hostile text, stopped"
           api={`SearchOptions::new().timeout(${String(guardrails.timeoutMs)} ms)`}
         >
           <pre>
-            {`Regex::new(r"${guardrails.timeoutPattern}")?\n    .find_with(&"a".repeat(${String(guardrails.timeoutRepeat)}), options)`}
+            <Highlighted name="timeout" />
           </pre>
-          <pre className="fr-guard-error">
+          <pre data-output="" className="fr-guard-error">
             Err({guardrails.timeoutError}) after {guardrails.timeoutMs} ms
           </pre>
         </MonoCard>
