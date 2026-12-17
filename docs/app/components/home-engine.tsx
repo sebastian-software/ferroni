@@ -157,8 +157,8 @@ export function Guardrails() {
           <p>
             At compile time, Ferroni can warn about the pattern shapes most likely to run away, or
             refuse them outright. At search time, a retry limit or a timeout stops the work, and the
-            fallible methods report it as an error rather than as no match. These are guardrails,
-            not a linear-time guarantee.
+            fallible <code>*_with</code> methods report it as an error rather than as no match.
+            These are guardrails, not a linear-time guarantee.
           </p>
         </>
       }
