@@ -59,19 +59,29 @@ export function Prepared() {
       align="end"
       title="Ship the work you’ve already done."
       lead={
-        <p>
-          A highlighter opens the same grammars on every launch. The optional{" "}
-          <a href="/guide/precompiled-eager">
-            <code>precompiled-eager</code>
-          </a>{" "}
-          feature moves the work of preparing static patterns into your build.
-        </p>
+        <>
+          <p>
+            A highlighter opens the same grammars every time it starts. Before it colors the first
+            line, the scanner compiles their patterns and prepares each group of them for searching.
+            The result is the same on every launch, and so is the work.
+          </p>
+          <p>
+            With the optional{" "}
+            <a href="/guide/precompiled-eager">
+              <code>precompiled-eager</code>
+            </a>{" "}
+            feature, you do that preparation once in your build and ship it as a pair of files. On
+            start, Ferroni decodes only the groups you request. This reduces the work at startup; it
+            does not make searches faster, and a group missing from the archive is prepared as
+            usual.
+          </p>
+        </>
       }
     >
       <Stages />
       <MonoCredit>
-        Patterns that depend on captured text still resolve locally. If an entry is missing, the
-        scanner prepares it on demand.
+        Patterns that depend on captured text still resolve locally. Load archives from a producer
+        you trust: checksums detect damage, but they do not prove who made the file.
       </MonoCredit>
     </MonoChapter>
   );
@@ -85,17 +95,26 @@ export function Port() {
       bridge="A faster start counts only if the matches stay the same."
       title="Same pattern. Same positions."
       lead={
-        <p>
-          A match one byte off can change the color of the rest of a file. Ferroni checks the exact
-          offsets from Oniguruma’s UTF-8 tests, then runs the scanner cases from vscode-oniguruma.
-        </p>
+        <>
+          <p>
+            A match one byte off can change the color of the rest of a file. That is what makes
+            replacing the engine under a highlighter risky: every pattern has to keep matching at
+            exactly the same offsets.
+          </p>
+          <p>
+            Ferroni ports Oniguruma file by file and function by function. It checks the exact
+            offsets from Oniguruma’s own UTF-8 tests, then runs the scanner cases from
+            vscode-oniguruma. Below are the module map and the test counts.
+          </p>
+        </>
       }
     >
       <MonoSpread layout="balanced">
         <div>
           <p>
-            The Rust port follows the C modules function by function. When a case fails, you can
-            compare the parser, compiler or matching machine with the original implementation.
+            Each C source file maps to one Rust module, with the same function names and control
+            flow. When a case fails, you can compare the parser, compiler or matching machine with
+            the original implementation, side by side.
           </p>
           <PortMap />
           <MonoCredit className="fr-port-credit">
@@ -129,11 +148,19 @@ export function Guardrails() {
       bridge="Following Oniguruma closely means following its backtracking too."
       title="Give a search a budget."
       lead={
-        <p>
-          When one match fails, a backtracking engine tries another route. A short pattern can leave
-          it with an enormous number of routes to explore. Ferroni can warn you at compile time,
-          reject risky patterns or stop a search at a limit you set.
-        </p>
+        <>
+          <p>
+            Search queries, uploaded files and third-party grammars are text nobody on your team
+            wrote. When one attempt fails, a backtracking engine tries another route, and on the
+            wrong input a short pattern can leave it with an enormous number of routes to explore.
+          </p>
+          <p>
+            At compile time, Ferroni can warn about the pattern shapes most likely to run away, or
+            refuse them outright. At search time, a retry limit or a timeout stops the work, and the
+            fallible methods report it as an error rather than as no match. These are guardrails,
+            not a linear-time guarantee.
+          </p>
+        </>
       }
     >
       <GuardrailCards />
@@ -153,11 +180,19 @@ export function Scope() {
       bridge="Every engine on this page makes a different trade-off."
       title="Where Ferroni fits."
       lead={
-        <p>
-          Choose Ferroni for Oniguruma syntax and editor scanning. For a guaranteed linear running
-          time, consider Rust’s <code>regex</code> crate. For legacy encodings or the POSIX and GNU
-          interfaces, check the <a href="/guide/compatibility">port’s limits</a> first.
-        </p>
+        <>
+          <p>
+            Ferroni is for code that already speaks Oniguruma: TextMate grammars, editor tokenizers,
+            and Rust applications whose patterns rely on lookbehind, backreferences or one of
+            Oniguruma’s syntax modes.
+          </p>
+          <p>
+            For a guaranteed linear running time, for example with patterns your users write, Rust’s{" "}
+            <code>regex</code> crate is the better fit. Ferroni reads only ASCII and UTF-8 and
+            leaves out the POSIX and GNU interfaces, so if you rely on either, check the{" "}
+            <a href="/guide/compatibility">port’s limits</a> first.
+          </p>
+        </>
       }
     >
       <MonoAsides>
@@ -166,22 +201,36 @@ export function Scope() {
           links={<a href="/guide/scanner">Scanner guide&nbsp;→</a>}
         >
           <p>
-            Multi-pattern scanning with byte or UTF-16 positions. Your runtime reads the grammar.
+            Multi-pattern scanning with byte offsets for Rust and UTF-16 positions for JavaScript
+            editors. Your runtime loads the grammar and assigns scopes.
           </p>
         </MonoAside>
         <MonoAside
           label="Rust applications"
-          links={<a href="/guide/getting-started">First match&nbsp;→</a>}
+          links={
+            <>
+              <a href="/guide/getting-started">First match&nbsp;→</a>{" "}
+              <a href="/guide/coming-from-regex">Coming from regex or onig&nbsp;→</a>
+            </>
+          }
         >
           <p>
-            Keep your Oniguruma patterns without a C toolchain or bindgen. Cargo builds it alone.
+            Keep your Oniguruma patterns without a C toolchain or bindgen; Cargo builds it alone.
+            Moving from <code>regex</code>? A few defaults differ, such as line anchors and unnamed
+            groups, and the migration guide shows each one.
           </p>
         </MonoAside>
         <MonoAside label="Native and WebAssembly">
-          <p>Cargo builds both. There is no npm package.</p>
+          <p>
+            Cargo builds both from the same crate, and both read the same prepared scanner archives.
+            There is no npm package and no browser binding.
+          </p>
         </MonoAside>
         <MonoAside label="ASCII and UTF-8">
-          <p>Shift_JIS, EUC-JP and the other legacy encodings stay with C. Ruby runs Onigmo.</p>
+          <p>
+            Ferroni ports two of Oniguruma’s 29 encodings. Shift_JIS, EUC-JP and the other legacy
+            encodings stay with C. Ruby runs Onigmo, a fork with its own encodings.
+          </p>
         </MonoAside>
       </MonoAsides>
     </MonoChapter>

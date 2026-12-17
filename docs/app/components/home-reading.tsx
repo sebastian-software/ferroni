@@ -32,11 +32,19 @@ export function Explainer() {
       label="Named captures"
       title="Move the day. Keep the date."
       lead={
-        <p>
-          A log says <code>Date: 2026-09-26</code>. You want <code>26.09.2026</code>, with the label
-          left in place. A regular expression describes which pieces of the text to find. Naming
-          each piece lets you put them back in a different order.
-        </p>
+        <>
+          <p>
+            A log says <code>Date: 2026-09-26</code>, and your report wants <code>26.09.2026</code>,
+            with the label left where it is. Cutting the string at fixed positions works until a
+            line arrives with an extra space or a different label.
+          </p>
+          <p>
+            A regular expression describes which pieces of the text to find. Name each piece, and
+            Ferroni returns them by name, so a replacement can put them back in a different order.
+            The lookbehind at the start requires the label without making it part of the match.
+            Point at a group in the pattern to see what it found.
+          </p>
+        </>
       }
     >
       <CaptureSpecimen />
@@ -52,17 +60,27 @@ export function Syntax() {
       bridge="A date needs only captures. Other text asks for more."
       title="What can a pattern ask for?"
       lead={
-        <p>
-          Find a word only if it follows a particular label. Spot a repeated word. Match Greek
-          letters or treat ß and ss as equivalent. Ferroni supports all twelve Oniguruma syntax
-          modes, including Ruby, Perl and Python.
-        </p>
+        <>
+          <p>
+            Find a word only if it follows a particular label. Spot a word written twice in a row.
+            Match Greek letters, or treat ß and ss as the same. TextMate grammars are written for
+            Oniguruma and rely on lookbehind and backreferences, which most other engines reject or
+            read differently.
+          </p>
+          <p>
+            Ferroni supports all twelve Oniguruma syntax modes, including Ruby, Perl and Python,
+            with lookbehind, backreferences and recursion. Character classes and case folding follow
+            the Unicode 18.0 tables, newer than those in C Oniguruma’s last release.
+          </p>
+        </>
       }
     >
       <MonoSpread layout="balanced">
         <p>
-          Rust’s <code>regex</code> crate leaves out lookbehind and backreferences to guarantee
-          linear time. A grammar that relies on either needs an engine that understands both.
+          Rust’s <code>regex</code> crate leaves out lookbehind and backreferences on purpose:
+          without them it can guarantee a search time that grows linearly with the input. For many
+          programs that is the right trade. A grammar that relies on either feature needs an engine
+          that understands both.
         </p>
         <p>
           {capitalized(spelled(featureCount.total))} features, each checked with real text. Ferroni
@@ -124,10 +142,19 @@ export function Scanner() {
       bridge="A log filter repeats one pattern. An editor weighs several at the cursor."
       title="Which pattern wins?"
       lead={
-        <p>
-          A code editor needs to decide what to color next. Give Ferroni the patterns that apply at
-          the cursor. The scanner finds the earliest match and tells you which pattern found it.
-        </p>
+        <>
+          <p>
+            A code editor colors a line piece by piece. At each position, several rules could apply:
+            a keyword, a string, a comment, a number. Before it can move on, the highlighter has to
+            know which of them matches first, and where.
+          </p>
+          <p>
+            Give Ferroni’s scanner the patterns that apply at the cursor. It returns the earliest
+            match, the index of the pattern that found it and its capture groups, following the
+            scanning model of vscode-oniguruma. Your runtime still loads the grammar and assigns
+            scopes; the scanner answers only which pattern matches next.
+          </p>
+        </>
       }
     >
       <MonoSpread layout="balanced">
