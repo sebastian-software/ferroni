@@ -105,8 +105,7 @@ export function CaptureSpecimen() {
         <Found active={active} />
       </MonoFacing>
       <MonoCaption>
-        Real output of ferroni {version}. Tap or focus a group in the pattern to see what it found.
-        The lookbehind requires the label without including it in the match.
+        Real output of ferroni {version}: one pattern, its named captures and the replaced line.
       </MonoCaption>
     </MonoWide>
   );

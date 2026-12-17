@@ -4,7 +4,7 @@ import type { ArdoMetaFunction } from "ardo/runtime";
 import {
   MonoActions,
   MonoChapter,
-  MonoPhotograph,
+  MonoInterlude,
   MonoProductPage,
   MonoSpread,
 } from "ferramenta-family/monografie";
@@ -58,27 +58,27 @@ function Speed() {
   return (
     <MonoChapter
       id="fr-speed"
-      label="03 / Performance"
+      label="Performance"
+      bridge="Supporting a pattern is one thing. Running it on every line is another."
+      align="end"
       tone="graphite"
       title="One pattern. A million lines."
       lead={
         <>
           <p>
-            A log filter can spend all day looking for the same pattern. Compile it once and Ferroni
-            can reuse it on every line, without generating machine code at runtime.
+            A log filter can spend all day looking for the same pattern. Compiling it happens once;
+            searching happens on every line. For work like that, the speed of the repeated search
+            decides how long you wait.
           </p>
           <p>
-            On these workloads, Ferroni beats C Oniguruma, fancy-regex and Rust’s regex crate on
-            repeated searches. PCRE2 with JIT is faster still. Switch to compilation to see where C
-            Oniguruma wins.
+            Compile the pattern once and Ferroni reuses it on every line, without generating machine
+            code at runtime. On these workloads, Ferroni beats C Oniguruma, fancy-regex and Rust’s
+            regex crate on repeated searches. PCRE2 with JIT is faster still. Switch to compilation
+            to see where C Oniguruma wins, which matters most if you use a pattern only a few times.
           </p>
         </>
       }
     >
-      <MonoPhotograph
-        {...velocity}
-        alt="A stream of printed lines rushing past the fixed pointer."
-      />
       <SpeedComparison
         after={
           <p>
@@ -110,18 +110,24 @@ const hero = {
   ),
 } as const;
 const install = {
-  label: "10 / Installation",
-  tone: "sheet",
+  label: "Installation",
+  bridge: "That’s the engine. Now add it to your project.",
   title: (
     <span id="fr-start">
       <span id="work">Run your first match.</span>
     </span>
   ),
   lead: (
-    <p>
-      From your Rust project, add Ferroni with Cargo. Start with the default crate for matching and
-      scanning. Choose prepared scanners to ship compiled grammars with your application.
-    </p>
+    <>
+      <p>
+        Ferroni needs Rust {rustVersion} or newer and nothing else: no C compiler and no bindgen. In
+        an existing Cargo project, one command adds it.
+      </p>
+      <p>
+        The default crate covers matching, replacement and the scanner. Choose prepared scanners
+        only if you want to ship compiled grammars with your application.
+      </p>
+    </>
   ),
   commands: [
     { label: "Standard", value: "standard", command: "cargo add ferroni" },
@@ -136,14 +142,23 @@ function Origin() {
   return (
     <MonoChapter
       id="project-status"
-      label="09 / Origins"
+      label="Origins"
+      bridge="Oniguruma syntax is why you would choose Ferroni, and why it was written."
+      align="end"
       title="The patterns outlived the project."
       lead={
-        <p>
-          K. Kosako’s Oniguruma powers PHP’s mbstring, jq and the patterns in TextMate grammars.
-          When the C project closed in April 2025, those patterns were still running in editors and
-          applications around the world.
-        </p>
+        <>
+          <p>
+            K. Kosako’s Oniguruma powers PHP’s mbstring, jq and the patterns in TextMate grammars.
+            When the C project closed in April 2025, those patterns were still running in editors
+            and applications around the world.
+          </p>
+          <p>
+            Ferroni began as the regex engine for Ferriki, a syntax highlighter in Rust. Its
+            Oniguruma compatibility scope is now complete and maintained: bug fixes, Unicode updates
+            and security fixes continue.
+          </p>
+        </>
       }
     >
       <MonoSpread layout="balanced">
@@ -180,6 +195,10 @@ export default function HomePage() {
     >
       <Explainer />
       <Syntax />
+      <MonoInterlude
+        {...velocity}
+        alt="A stream of printed lines rushing past the fixed pointer."
+      />
       <Speed />
       <Scanner />
       <Prepared />
