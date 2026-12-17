@@ -21,7 +21,7 @@
   },
   "dependencies": {
     "ardo": "^6.6.0",
-    "ferramenta-family": "github:sebastian-software/ferramenta#5ad11c73a7d246ff661ec272b9ee346fccdb79f2&path:/packages/family"
+    "ferramenta-family": "github:sebastian-software/ferramenta#eb336f949bb13ea59dac379de645f5b120ec0cf7&path:/packages/family"
   },
   "devDependencies": {
     "eslint": "^10.12.0",

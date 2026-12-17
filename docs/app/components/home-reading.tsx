@@ -29,8 +29,7 @@ export function Explainer() {
         position: "left",
         alt: "The reader underlines 2026, 09 and 26 separately, leaving the Date label untouched.",
       }}
-      label="01 / Named captures"
-      tone="sheet"
+      label="Named captures"
       title="Move the day. Keep the date."
       lead={
         <p>
@@ -49,7 +48,8 @@ export function Syntax() {
   return (
     <MonoChapter
       id="fr-syntax"
-      label="02 / Syntax"
+      label="Syntax"
+      bridge="A date needs only captures. Other text asks for more."
       title="What can a pattern ask for?"
       lead={
         <p>
@@ -120,9 +120,9 @@ export function Scanner() {
         position: "right",
         alt: "The lens isolates const, the first keyword on the line.",
       }}
-      label="04 / Editor integration"
+      label="Editor integration"
+      bridge="A log filter repeats one pattern. An editor weighs several at the cursor."
       title="Which pattern wins?"
-      tone="sheet"
       lead={
         <p>
           A code editor needs to decide what to color next. Give Ferroni the patterns that apply at

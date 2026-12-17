@@ -119,9 +119,12 @@ for (const route of routes) {
 }
 
 const home = await readFile(new URL("index.html", output), "utf8");
-const photographs = home.match(/<img [^>]*class="mono-photograph"[^>]*>/gu) ?? [];
+const photographs = [
+  ...(home.match(/<img [^>]*class="mono-photograph"[^>]*>/gu) ?? []),
+  ...(home.match(/<figure class="mono-interlude"><img [^>]*>/gu) ?? []),
+];
 if (photographs.length !== 5 || new Set(photographs).size !== 5) {
-  throw new Error("Show the opening and four chapter photographs.");
+  throw new Error("Show the opening, three chapter photographs and one interlude.");
 }
 for (const photo of photographs) {
   requireFragment(photo, "960w", "Small photograph");

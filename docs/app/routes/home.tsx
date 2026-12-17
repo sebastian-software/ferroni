@@ -4,7 +4,7 @@ import type { ArdoMetaFunction } from "ardo/runtime";
 import {
   MonoActions,
   MonoChapter,
-  MonoPhotograph,
+  MonoInterlude,
   MonoProductPage,
   MonoSpread,
 } from "ferramenta-family/monografie";
@@ -58,7 +58,9 @@ function Speed() {
   return (
     <MonoChapter
       id="fr-speed"
-      label="03 / Performance"
+      label="Performance"
+      bridge="Supporting a pattern is one thing. Running it on every line is another."
+      align="end"
       tone="graphite"
       title="One pattern. A million lines."
       lead={
@@ -75,10 +77,6 @@ function Speed() {
         </>
       }
     >
-      <MonoPhotograph
-        {...velocity}
-        alt="A stream of printed lines rushing past the fixed pointer."
-      />
       <SpeedComparison
         after={
           <p>
@@ -110,8 +108,8 @@ const hero = {
   ),
 } as const;
 const install = {
-  label: "10 / Installation",
-  tone: "sheet",
+  label: "Installation",
+  bridge: "That’s the engine. Now add it to your project.",
   title: (
     <span id="fr-start">
       <span id="work">Run your first match.</span>
@@ -136,7 +134,9 @@ function Origin() {
   return (
     <MonoChapter
       id="project-status"
-      label="09 / Origins"
+      label="Origins"
+      bridge="Oniguruma syntax is why you would choose Ferroni, and why it was written."
+      align="end"
       title="The patterns outlived the project."
       lead={
         <p>
@@ -180,6 +180,10 @@ export default function HomePage() {
     >
       <Explainer />
       <Syntax />
+      <MonoInterlude
+        {...velocity}
+        alt="A stream of printed lines rushing past the fixed pointer."
+      />
       <Speed />
       <Scanner />
       <Prepared />

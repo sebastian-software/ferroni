@@ -1,11 +1,12 @@
 // cspell:words Onigmo
 import {
+  MonoAside,
+  MonoAsides,
   MonoChapter,
   MonoCredit,
   MonoProofs,
   MonoSpread,
   MonoTerms,
-  MonoWide,
 } from "ferramenta-family/monografie";
 import { limit } from "ferramenta-family/photography/ferroni";
 
@@ -53,7 +54,9 @@ export function Prepared() {
   return (
     <MonoChapter
       id="fr-precompiled"
-      label="05 / Startup"
+      label="Startup"
+      bridge="Before the scanner can search, its patterns have to be compiled."
+      align="end"
       title="Ship the work you’ve already done."
       lead={
         <p>
@@ -78,8 +81,8 @@ export function Port() {
   return (
     <MonoChapter
       id="fr-why"
-      label="06 / Compatibility"
-      tone="sheet"
+      label="Compatibility"
+      bridge="A faster start counts only if the matches stay the same."
       title="Same pattern. Same positions."
       lead={
         <p>
@@ -122,7 +125,8 @@ export function Guardrails() {
         position: "left",
         alt: "A hand sets the mechanical stop that limits the pointer’s travel.",
       }}
-      label="07 / Untrusted input"
+      label="Untrusted input"
+      bridge="Following Oniguruma closely means following its backtracking too."
       title="Give a search a budget."
       lead={
         <p>
@@ -145,8 +149,8 @@ export function Scope() {
   return (
     <MonoChapter
       id="fr-fit"
-      label="08 / Choosing an engine"
-      tone="sheet"
+      label="Choosing an engine"
+      bridge="Every engine on this page makes a different trade-off."
       title="Where Ferroni fits."
       lead={
         <p>
@@ -156,31 +160,30 @@ export function Scope() {
         </p>
       }
     >
-      <MonoWide>
-        <MonoTerms
-          prose
-          items={[
-            {
-              term: "Editors and tokenizers",
-              description:
-                "Multi-pattern scanning with byte or UTF-16 positions. Your runtime reads the grammar.",
-            },
-            {
-              term: "Rust applications",
-              description: "Keep your Oniguruma patterns without a C toolchain or bindgen.",
-            },
-            {
-              term: "Native and WebAssembly",
-              description: "Cargo builds both. There is no npm package.",
-            },
-            {
-              term: "ASCII and UTF-8",
-              description:
-                "Shift_JIS, EUC-JP and the other legacy encodings stay with C. Ruby runs Onigmo.",
-            },
-          ]}
-        />
-      </MonoWide>
+      <MonoAsides>
+        <MonoAside
+          label="Editors and tokenizers"
+          links={<a href="/guide/scanner">Scanner guide&nbsp;→</a>}
+        >
+          <p>
+            Multi-pattern scanning with byte or UTF-16 positions. Your runtime reads the grammar.
+          </p>
+        </MonoAside>
+        <MonoAside
+          label="Rust applications"
+          links={<a href="/guide/getting-started">First match&nbsp;→</a>}
+        >
+          <p>
+            Keep your Oniguruma patterns without a C toolchain or bindgen. Cargo builds it alone.
+          </p>
+        </MonoAside>
+        <MonoAside label="Native and WebAssembly">
+          <p>Cargo builds both. There is no npm package.</p>
+        </MonoAside>
+        <MonoAside label="ASCII and UTF-8">
+          <p>Shift_JIS, EUC-JP and the other legacy encodings stay with C. Ruby runs Onigmo.</p>
+        </MonoAside>
+      </MonoAsides>
     </MonoChapter>
   );
 }
