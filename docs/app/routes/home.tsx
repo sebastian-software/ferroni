@@ -8,14 +8,15 @@ import {
   MonoProductPage,
   MonoSpread,
 } from "ferramenta-family/monografie";
-import { opening, velocity } from "ferramenta-family/photography/ferroni";
+import { banner, opening, velocity } from "ferramenta-family/photography/ferroni";
 import { WORKSHOP } from "ferramenta-family/registry";
 
-import { summary } from "../components/benchmark-summary";
+import { speedupOverC, summary } from "../components/benchmark-summary";
 import { Guardrails, Port, Prepared, Scope } from "../components/home-engine";
 import { Explainer, Scanner, Syntax } from "../components/home-reading";
-import { spelled } from "../components/home-specimen-data";
+import { featureCount, spelled } from "../components/home-specimen-data";
 import { SpeedComparison } from "../components/speed-comparison";
+import { upstreamCases } from "../components/upstream-tests";
 import { rustVersion, version } from "../data/site.json";
 
 // oxlint-disable-next-line react/only-export-components -- Ardo reads route metadata.
@@ -61,7 +62,7 @@ function Speed() {
       label="Performance"
       bridge="Supporting a pattern is one thing. Running it on every line is another."
       align="end"
-      tone="graphite"
+      tone="steel"
       title="One pattern. A million lines."
       lead={
         <>
@@ -95,6 +96,7 @@ function Speed() {
 const hero = {
   product: "ferroni",
   photo: opening,
+  banner,
   instrumentLabel:
     "An optical reader marks matches in orange as a roll of printed text passes under its cast iron arch.",
   kicker: `Regular expressions for Rust / v${release}`,
@@ -108,7 +110,33 @@ const hero = {
       <a href="#fr-speed">See where each engine wins&nbsp;↓</a>
     </>
   ),
+  figures: [
+    {
+      value: speedupOverC(),
+      label: "faster than C Oniguruma with a reused compiled pattern, on macOS and Linux",
+      href: "#fr-speed",
+    },
+    {
+      value: `${featureCount.ferroni} / ${featureCount.total}`,
+      label: "syntax features checked; the only Rust engine here to pass all",
+      href: "#fr-syntax",
+    },
+    {
+      value: upstreamCases,
+      label: "of Oniguruma’s own UTF-8 test cases pass, at the same offsets",
+      href: "#fr-why",
+    },
+    {
+      value: `Rust ${rustVersion}`,
+      label: "or newer, and nothing else: no C compiler, no bindgen",
+      href: "#install",
+    },
+  ],
 } as const;
+const close = {
+  line: "Bring the patterns you have. Cargo builds the rest.",
+  text: "The guides cover the scanner, prepared archives, limits for untrusted input and the move from regex or onig.",
+};
 const install = {
   label: "Installation",
   bridge: "That’s the engine. Now add it to your project.",
@@ -182,6 +210,7 @@ export default function HomePage() {
       hero={hero}
       guide="/guide/getting-started"
       install={install}
+      close={close}
       links={
         <MonoActions>
           <a href="/guide/getting-started">First match →</a>

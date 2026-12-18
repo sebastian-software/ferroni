@@ -119,12 +119,35 @@ for (const route of routes) {
 }
 
 const home = await readFile(new URL("index.html", output), "utf8");
+// The opening is the 21:9 banner, its headline in light letters on the dark side,
+// and the proven figures follow it, each linking to the chapter that shows it.
+const banner = home.match(/<img [^>]*class="mono-banner-photo"[^>]*>/gu) ?? [];
+if (banner.length !== 1 || !/<div class="mono-banner" [^>]*data-source="banner"/u.test(home)) {
+  throw new Error("Open on the banner photograph, not the faded opening.");
+}
+requireFragment(banner[0], "1280w", "Small banner");
+requireFragment(banner[0], "2880w", "Large banner");
+const bannerCopy = /<div class="mono-banner-copy"[^>]*>([\s\S]*?)<\/div><\/div><\/div>/u.exec(home);
+if (!bannerCopy?.[1].includes("<h1")) throw new Error("Set the headline on the banner.");
+const figures =
+  /<div class="mono-edition mono-hero-after"><ul class="mono-hero-figures">([\s\S]*?)<\/ul>/u.exec(
+    home,
+  );
+const figureLinks = [...(figures?.[1] ?? "").matchAll(/<a href="#([^"]+)"/gu)].map(([, id]) => id);
+if (figureLinks.length < 2 || figureLinks.length > 4) {
+  throw new Error("Follow the banner with two to four proven figures.");
+}
+for (const id of figureLinks) {
+  if (!home.includes(`id="${id}"`)) throw new Error(`Hero figure links to missing chapter #${id}.`);
+}
+if (!home.includes('class="mono-close"')) throw new Error("End the homepage on its closing line.");
+
 const photographs = [
   ...(home.match(/<img [^>]*class="mono-photograph"[^>]*>/gu) ?? []),
   ...(home.match(/<figure class="mono-interlude"><img [^>]*>/gu) ?? []),
 ];
-if (photographs.length !== 5 || new Set(photographs).size !== 5) {
-  throw new Error("Show the opening, three chapter photographs and one interlude.");
+if (photographs.length !== 4 || new Set(photographs).size !== 4) {
+  throw new Error("Show three chapter photographs and one interlude below the banner.");
 }
 for (const photo of photographs) {
   requireFragment(photo, "960w", "Small photograph");

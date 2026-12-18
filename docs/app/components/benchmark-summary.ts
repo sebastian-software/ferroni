@@ -30,3 +30,17 @@ export function runDate() {
     timeZone: "UTC",
   });
 }
+
+/** Ferroni's lead over C Oniguruma on reused patterns, lowest to highest platform: "2.7–3.5×". */
+export function speedupOverC() {
+  const [low, high] = data.platforms
+    .map(
+      (platform) =>
+        platform.comparisons.find((entry) => entry.engine === "c" && entry.lane === "steady")
+          ?.family_weighted_ratio ?? Number.NaN,
+    )
+    .sort((a, b) => a - b)
+    .map((ratio) => ratio.toFixed(1));
+  if (low === "NaN" || high === "NaN") throw new Error("Verified benchmark summary is incomplete.");
+  return low === high ? `${low}×` : `${low}–${high}×`;
+}

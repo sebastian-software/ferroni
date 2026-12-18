@@ -58,6 +58,7 @@ export default function Root() {
       repository="https://github.com/sebastian-software/ferroni"
       sections={sections}
       homeClassName="fr-home"
+      start={{ href: "#install" }}
       docsClassName="fr-docs"
       footer={
         <>
