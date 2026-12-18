@@ -1,7 +1,6 @@
 import { useState } from "ardo/react";
 import { MonoCaption, MonoFacing, MonoSheet, MonoWide } from "ferramenta-family/monografie";
 
-import { version } from "../data/site.json";
 import { dateText, dateTokens, type PatternToken, specimens } from "./home-specimen-data";
 import "./capture-specimen.css";
 
@@ -94,7 +93,7 @@ export function CaptureSpecimen() {
   const [active, setActive] = useState<string>();
   return (
     <MonoWide>
-      <MonoFacing>
+      <MonoFacing flow>
         <MonoSheet label="The pattern" meta="Regex::new()">
           <div className="fr-pattern">
             {dateTokens.map((token) => (
@@ -105,7 +104,7 @@ export function CaptureSpecimen() {
         <Found active={active} />
       </MonoFacing>
       <MonoCaption>
-        Real output of ferroni {version}: one pattern, its named captures and the replaced line.
+        One pattern, the named captures it finds and the line after replacement.
       </MonoCaption>
     </MonoWide>
   );
