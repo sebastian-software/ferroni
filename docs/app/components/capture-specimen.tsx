@@ -93,7 +93,7 @@ export function CaptureSpecimen() {
   const [active, setActive] = useState<string>();
   return (
     <MonoWide>
-      <MonoFacing>
+      <MonoFacing flow>
         <MonoSheet label="The pattern" meta="Regex::new()">
           <div className="fr-pattern">
             {dateTokens.map((token) => (
