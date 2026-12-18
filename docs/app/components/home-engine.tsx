@@ -10,7 +10,6 @@ import {
 } from "ferramenta-family/monografie";
 import { limit } from "ferramenta-family/photography/ferroni";
 
-import { version } from "../data/site.json";
 import { GuardrailCards } from "./guardrail-cards";
 import { PortMap } from "./port-map";
 import { counted, SCANNER_CASES, UPSTREAM_UTF8, upstreamCases } from "./upstream-tests";
@@ -165,8 +164,8 @@ export function Guardrails() {
     >
       <GuardrailCards />
       <MonoCredit>
-        Real output of ferroni {version}. In browser WebAssembly there is no clock: use a retry
-        limit there. <a href="/guide/untrusted-input">Untrusted input</a>
+        Browser WebAssembly has no clock, so use a retry limit there.{" "}
+        <a href="/guide/untrusted-input">Untrusted input</a>
       </MonoCredit>
     </MonoChapter>
   );
