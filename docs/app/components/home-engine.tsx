@@ -13,14 +13,14 @@ import { limit } from "ferramenta-family/photography/ferroni";
 import { version } from "../data/site.json";
 import { GuardrailCards } from "./guardrail-cards";
 import { PortMap } from "./port-map";
+import { counted, SCANNER_CASES, UPSTREAM_UTF8, upstreamCases } from "./upstream-tests";
 
-/** Upstream test files and the cases Ferroni passes, from the compatibility guide's parity table. */
 const PROOFS = [
-  { label: "test_utf8.c", value: "1,554 / 1,554" },
-  { label: "test_back.c", value: "1,225 / 1,225" },
-  { label: "test_syntax.c", value: "144 / 144" },
-  { label: "test_options.c and test_regset.c", value: "51 / 51" },
-  { label: "vscode-oniguruma scanner tests", value: "15 / 15" },
+  ...UPSTREAM_UTF8.map(({ label, cases }) => ({
+    label,
+    value: `${counted(cases)} / ${counted(cases)}`,
+  })),
+  { label: "vscode-oniguruma scanner tests", value: `${SCANNER_CASES} / ${SCANNER_CASES}` },
 ];
 
 /* The home page's engine chapters: prepared archives, the port, guardrails, scope. */
@@ -124,7 +124,7 @@ export function Port() {
         </div>
         <div>
           <p>
-            All 2,974 upstream UTF-8 cases pass. The{" "}
+            All {upstreamCases} upstream UTF-8 cases pass. The{" "}
             <a href="/guide/compatibility">compatibility guide</a> documents deliberate differences,
             including Unicode 18.0 tables and a bounded backtracking stack.
           </p>
