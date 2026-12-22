@@ -5,109 +5,176 @@
 //! such as `\w` is kilobytes of code ranges, and a byte map is 256 bytes.
 
 use std::borrow::Borrow;
-use std::collections::HashMap;
-use std::hash::{BuildHasher, Hash, RandomState};
-use std::sync::{Arc, Mutex, PoisonError, Weak};
+use std::collections::HashSet;
+use std::hash::Hash;
+use std::ops::Deref;
+use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError};
 
 use crate::regint::CHAR_MAP_SIZE;
 
-/// One table per type of shared value. Entries are weak, so a value goes
-/// when its last program does; dead ones are swept whenever the table has
-/// doubled since the last sweep.
-struct Interner<T: ?Sized> {
-    table: Mutex<Option<Table<T>>>,
+type Table<T> = LazyLock<Mutex<HashSet<Arc<T>>>>;
+
+/// A kind of value that is shared.
+pub(crate) trait Shareable: Hash + Eq + 'static {
+    /// Those in use.
+    fn table() -> &'static Table<Self>;
+    /// What a holder is left with once it has given its value up.
+    fn nothing() -> Arc<Self>;
 }
 
-struct Table<T: ?Sized> {
-    state: RandomState,
-    by_hash: HashMap<u64, Vec<Weak<T>>>,
-    entries: usize,
-    swept_at: usize,
-}
-
-impl<T: ?Sized + Hash + Eq> Interner<T> {
-    const fn new() -> Self {
-        Interner {
-            table: Mutex::new(None),
-        }
+impl Shareable for [u32] {
+    fn table() -> &'static Table<Self> {
+        static CLASS_RANGES: Table<[u32]> = LazyLock::new(Mutex::default);
+        &CLASS_RANGES
     }
-
-    /// The live value equal to `value`, or `value` itself, now shared.
-    fn share<V: Borrow<T> + Into<Arc<T>>>(&self, value: V) -> Arc<T> {
-        let mut table = self.table.lock().unwrap_or_else(PoisonError::into_inner);
-        let table = table.get_or_insert_with(|| Table {
-            state: RandomState::new(),
-            by_hash: HashMap::new(),
-            entries: 0,
-            swept_at: 0,
-        });
-        let hash = table.state.hash_one(value.borrow());
-        let bucket = table.by_hash.entry(hash).or_default();
-        if let Some(shared) = bucket
-            .iter()
-            .filter_map(Weak::upgrade)
-            .find(|shared| **shared == *value.borrow())
-        {
-            return shared;
-        }
-        let shared: Arc<T> = value.into();
-        bucket.push(Arc::downgrade(&shared));
-        table.entries += 1;
-        if table.entries >= 2 * table.swept_at.max(256) {
-            table.by_hash.retain(|_, bucket| {
-                bucket.retain(|weak| weak.strong_count() > 0);
-                !bucket.is_empty()
-            });
-            table.entries = table.by_hash.values().map(Vec::len).sum();
-            table.swept_at = table.entries;
-        }
-        shared
+    fn nothing() -> Arc<Self> {
+        static NOTHING: LazyLock<Arc<[u32]>> = LazyLock::new(Arc::default);
+        Arc::clone(&NOTHING)
     }
 }
 
-static CLASS_RANGES: Interner<[u32]> = Interner::new();
-static BYTE_MAPS: Interner<[u8; CHAR_MAP_SIZE]> = Interner::new();
+impl Shareable for [u8; CHAR_MAP_SIZE] {
+    fn table() -> &'static Table<Self> {
+        static BYTE_MAPS: Table<[u8; CHAR_MAP_SIZE]> = LazyLock::new(Mutex::default);
+        &BYTE_MAPS
+    }
+    fn nothing() -> Arc<Self> {
+        static NOTHING: LazyLock<Arc<[u8; CHAR_MAP_SIZE]>> =
+            LazyLock::new(|| Arc::new([0; CHAR_MAP_SIZE]));
+        Arc::clone(&NOTHING)
+    }
+}
+
+fn locked<T: Shareable + ?Sized>() -> MutexGuard<'static, HashSet<Arc<T>>> {
+    T::table().lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+/// A value its table holds for as long as a program does: the last `Shared`
+/// to go takes it out and frees it.
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) struct Shared<T: Shareable + ?Sized>(Arc<T>);
+
+impl<T: Shareable + ?Sized> Clone for Shared<T> {
+    fn clone(&self) -> Self {
+        Shared(Arc::clone(&self.0))
+    }
+}
+
+impl<T: Shareable + ?Sized> Shared<T> {
+    /// The value in use that equals `value`, or `value` itself from now on.
+    fn new<V: Borrow<T> + Into<Arc<T>>>(value: V) -> Self {
+        let mut table = locked::<T>();
+        let shared = match table.get(value.borrow()) {
+            Some(shared) => Arc::clone(shared),
+            None => {
+                let shared: Arc<T> = value.into();
+                table.insert(Arc::clone(&shared));
+                shared
+            }
+        };
+        Shared(shared)
+    }
+
+    /// A value too small to be worth a table entry.
+    fn alone(value: impl Into<Arc<T>>) -> Self {
+        Shared(value.into())
+    }
+}
+
+impl<T: Shareable + ?Sized> Deref for Shared<T> {
+    type Target = T;
+
+    #[inline]
+    fn deref(&self) -> &T {
+        &self.0
+    }
+}
+
+impl<T: Shareable + ?Sized> Drop for Shared<T> {
+    fn drop(&mut self) {
+        // The table's own is one more, so a lone reference is not in it.
+        if Arc::strong_count(&self.0) == 1 {
+            return;
+        }
+        let mut table = locked::<T>();
+        // Given up under the lock, so that of two that go at once one is the last.
+        let given_up = std::mem::replace(&mut self.0, T::nothing());
+        if Arc::strong_count(&given_up) == 2 {
+            table.remove(&*given_up);
+        }
+        drop(given_up);
+    }
+}
 
 /// The code ranges of a multibyte class.
-pub(crate) fn class_ranges(ranges: Vec<u32>) -> Arc<[u32]> {
+pub(crate) fn class_ranges(ranges: Vec<u32>) -> Shared<[u32]> {
     // Only a range table worth more than the lookup that shares it.
     if ranges.len() < 8 {
-        return ranges.into();
+        return Shared::alone(ranges);
     }
-    CLASS_RANGES.share(ranges)
+    Shared::new(ranges)
 }
 
 /// A byte map: the optimizer's, or a map of the bytes a match starts with.
-pub(crate) fn byte_map(map: [u8; CHAR_MAP_SIZE]) -> Arc<[u8; CHAR_MAP_SIZE]> {
-    BYTE_MAPS.share(map)
+pub(crate) fn byte_map(map: [u8; CHAR_MAP_SIZE]) -> Shared<[u8; CHAR_MAP_SIZE]> {
+    Shared::new(map)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    fn in_use<T: Shareable + ?Sized>(value: &T) -> bool {
+        locked::<T>().contains(value)
+    }
+
     #[test]
     fn equal_tables_are_one_allocation() {
         let mut map = [0u8; CHAR_MAP_SIZE];
         map[b'a' as usize] = 1;
         let first = byte_map(map);
-        assert!(Arc::ptr_eq(&first, &byte_map(map)));
+        assert!(std::ptr::eq(&*first, &*byte_map(map)));
         map[b'b' as usize] = 1;
-        assert!(!Arc::ptr_eq(&first, &byte_map(map)));
+        assert!(!std::ptr::eq(&*first, &*byte_map(map)));
 
         let ranges: Vec<u32> = (0..9).collect();
-        assert!(Arc::ptr_eq(
-            &class_ranges(ranges.clone()),
-            &class_ranges(ranges)
-        ));
+        let first = class_ranges(ranges.clone());
+        assert!(std::ptr::eq(&*first, &*class_ranges(ranges)));
     }
 
     #[test]
-    fn a_table_goes_with_its_last_holder() {
+    fn a_table_is_freed_with_its_last_holder() {
         let mut map = [0u8; CHAR_MAP_SIZE];
         map[0x7f] = 3;
-        let weak = Arc::downgrade(&byte_map(map));
-        assert_eq!(weak.strong_count(), 0);
-        assert_eq!(byte_map(map)[0x7f], 3);
+        let first = byte_map(map);
+        // The table holds nothing but the value itself, which this watches.
+        let freed = Arc::downgrade(&first.0);
+        let second = first.clone();
+        drop(first);
+        assert!(in_use(&map));
+        drop(second);
+        assert!(!in_use(&map));
+        assert_eq!(freed.strong_count(), 0);
+
+        let few = class_ranges(vec![1, 0xE9, 0xE9]);
+        let copy = few.clone();
+        drop(few);
+        assert_eq!(*copy, [1, 0xE9, 0xE9]);
+    }
+
+    #[test]
+    fn holders_that_go_at_once_leave_nothing() {
+        let ranges: Vec<u32> = (100..120).collect();
+        std::thread::scope(|scope| {
+            for _ in 0..8 {
+                scope.spawn(|| {
+                    for _ in 0..500 {
+                        let held = class_ranges(ranges.clone());
+                        assert_eq!(*held.clone(), *ranges);
+                    }
+                });
+            }
+        });
+        assert!(!in_use(ranges.as_slice()));
     }
 }

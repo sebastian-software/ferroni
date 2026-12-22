@@ -106,7 +106,7 @@ impl<T: Wire> Wire for Vec<T> {
     }
 }
 /// Written as the `Vec` it was made from, so the format does not change.
-impl<T: Wire> Wire for std::sync::Arc<[T]> {
+impl Wire for crate::shared_tables::Shared<[u32]> {
     fn write(&self, out: &mut Vec<u8>) -> Result<()> {
         self.len().write(out)?;
         for value in self.iter() {
@@ -115,7 +115,7 @@ impl<T: Wire> Wire for std::sync::Arc<[T]> {
         Ok(())
     }
     fn read(input: &mut Reader<'_>) -> Result<Self> {
-        Vec::<T>::read(input).map(Into::into)
+        Vec::read(input).map(crate::shared_tables::class_ranges)
     }
 }
 impl<T: Wire, const N: usize> Wire for [T; N] {

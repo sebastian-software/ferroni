@@ -477,10 +477,10 @@ pub(crate) enum OperationPayload {
         len: u8,
     },
     CClassMb {
-        mb: std::sync::Arc<[u32]>,
+        mb: crate::shared_tables::Shared<[u32]>,
     },
     CClassMix {
-        mb: std::sync::Arc<[u32]>,
+        mb: crate::shared_tables::Shared<[u32]>,
         bsp: Box<BitSet>,
     },
     AnyCharStarPeekNext {
@@ -792,7 +792,7 @@ pub struct RegexType {
     /// that search (`MatchCursor::accept`). Set by
     /// `detect_skip_repeated_empty_search` when compilation ends.
     pub(crate) skip_repeated_empty_search: bool,
-    pub(crate) map: Option<std::sync::Arc<[u8; CHAR_MAP_SIZE]>>,
+    pub(crate) map: Option<crate::shared_tables::Shared<[u8; CHAR_MAP_SIZE]>>,
     pub(crate) map_offset: i32,
     pub(crate) map_bytes: [u8; 3],
     pub(crate) map_byte_count: u8,
@@ -814,7 +814,7 @@ pub struct RegexType {
     /// First-byte prefilter map for regset dispatch.
     /// Unlike `map` (which may be repurposed as BMH skip table when optimize=StrFast),
     /// this always contains the character membership map for possible first bytes.
-    pub(crate) first_byte_map: Option<std::sync::Arc<[u8; CHAR_MAP_SIZE]>>,
+    pub(crate) first_byte_map: Option<crate::shared_tables::Shared<[u8; CHAR_MAP_SIZE]>>,
     /// Rust-only RegSet routing hint: the optimizer (C's) has an unbounded
     /// distance, but the extra class and type maps would give one within a
     /// bounded distance of the match start. Such an entry is dispatched by
