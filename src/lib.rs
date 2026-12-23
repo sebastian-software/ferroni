@@ -379,6 +379,7 @@ pub mod regtrav;
 pub mod replace;
 mod required_literals;
 pub mod scanner;
+mod shared_tables;
 // C port: see the note on `encodings`.
 #[allow(missing_docs)]
 #[allow(missing_debug_implementations)]

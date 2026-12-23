@@ -705,7 +705,7 @@ pub(super) fn read_reg(
             let map = read_map(input)?;
             if map != ZERO_CHAR_MAP {
                 input.claim(std::mem::size_of::<[u8; CHAR_MAP_SIZE]>())?;
-                Some(Box::new(map))
+                Some(crate::shared_tables::byte_map(map))
             } else {
                 None
             }
@@ -722,7 +722,7 @@ pub(super) fn read_reg(
             let map = read_map(input)?;
             if bool::read(input)? {
                 input.claim(std::mem::size_of::<[u8; CHAR_MAP_SIZE]>())?;
-                Some(Box::new(map))
+                Some(crate::shared_tables::byte_map(map))
             } else {
                 None
             }
