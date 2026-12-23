@@ -140,14 +140,34 @@ if (figureLinks.length < 2 || figureLinks.length > 4) {
 for (const id of figureLinks) {
   if (!home.includes(`id="${id}"`)) throw new Error(`Hero figure links to missing chapter #${id}.`);
 }
-if (!home.includes('class="mono-close"')) throw new Error("End the homepage on its closing line.");
+if (!/<div class="mono-banner-pitch">[\s\S]*?cargo add ferroni[\s\S]*?<\/section>/u.test(home)) {
+  throw new Error("Offer the install command inside the banner.");
+}
+// The page ends on the light ecosystem band, after the installation.
+const [installAt, finaleAt] = ['id="install"', 'id="fr-origin"'].map((id) => home.indexOf(id));
+if (installAt === -1 || finaleAt < installAt || home.includes('class="mono-close"')) {
+  throw new Error("End the homepage on the ecosystem finale, after the installation.");
+}
+const finale = home.slice(finaleAt);
+for (const fragment of [
+  "https://github.com/kkos/oniguruma",
+  "https://github.com/microsoft/vscode-oniguruma",
+  "BSD-2-Clause",
+  "https://ferriki.dev",
+  "https://ferrigura.dev",
+  "https://ferrolink.dev",
+  "https://oss.sebastian-software.com",
+  "https://sebastian-consulting.com",
+]) {
+  requireFragment(finale, fragment, "Ecosystem finale");
+}
 
 const photographs = [
   ...(home.match(/<img [^>]*class="mono-photograph"[^>]*>/gu) ?? []),
   ...(home.match(/<figure class="mono-interlude"><img [^>]*>/gu) ?? []),
 ];
-if (photographs.length !== 4 || new Set(photographs).size !== 4) {
-  throw new Error("Show three chapter photographs and one interlude below the banner.");
+if (photographs.length !== 5 || new Set(photographs).size !== 5) {
+  throw new Error("Show four photographs and one interlude below the banner.");
 }
 for (const photo of photographs) {
   requireFragment(photo, "960w", "Small photograph");
@@ -173,8 +193,8 @@ for (const id of [
   if (!home.includes(`id="${id}"`))
     throw new Error(`Preserve the published homepage anchor #${id}.`);
 }
-if (home.includes("mono-benchmark-table") || !home.includes('class="mono fr-home"')) {
-  throw new Error("The homepage should use the Monografie page and link to detailed benchmarks.");
+if (home.includes("mono-benchmark-table") || !/class="mono [^"]+ fr-home"/u.test(home)) {
+  throw new Error("The homepage should wear the Foundry surface and link to detailed benchmarks.");
 }
 
 const benchmarkSource = await readFile(new URL("perf/regex-workloads/index.html", output), "utf8");

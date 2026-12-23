@@ -47,7 +47,10 @@ const links = [
   </a>,
 ];
 
-/** Every page on Monografie's Ardo shell; the documentation adds its menu, search and reading layout. */
+/**
+ * Every page on Monografie's Ardo shell. The homepage wears the dark Foundry
+ * Edition; the documentation keeps the light reading layout, its menu and search.
+ */
 export default function Root() {
   return (
     <MonoArdoSite
@@ -57,6 +60,7 @@ export default function Root() {
       links={links}
       repository="https://github.com/sebastian-software/ferroni"
       sections={sections}
+      homeTheme="foundry"
       homeClassName="fr-home"
       start={{ href: "#install" }}
       docsClassName="fr-docs"

@@ -1,0 +1,14 @@
+/* The banner's text and the first call (home page). Scoped with fr-. */
+.fr-keep {
+  white-space: nowrap;
+}
+/* Keep the pitch clear of the paper roll in the photograph. */
+.fr-pitch {
+  max-width: 42ch;
+}
+.fr-first {
+  margin-top: 28px;
+}
+.fr-first .fr-code {
+  font-size: 13px;
+}

@@ -1,0 +1,20 @@
+/* Evidence in a dialog (home page). Scoped with fr-. */
+.fr-dialog {
+  display: contents;
+}
+/* A long subtitle must not squeeze the button into a column of letters. */
+.fr-dialog button[aria-label^="Close"] {
+  flex: none;
+}
+/* The dialog pads its own body; chapter spacing would add an empty band. */
+.fr-dialog [role="dialog"] > div > div:last-child > :first-child,
+.fr-dialog .mono-table {
+  margin-top: 0;
+}
+.fr-dialog .mono-matrix thead th,
+.fr-dialog .mono-matrix .mono-support {
+  white-space: nowrap;
+}
+.fr-dialog .mono-matrix thead th {
+  padding-top: 0;
+}

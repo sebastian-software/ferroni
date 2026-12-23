@@ -1,5 +1,5 @@
 import { useState } from "ardo/react";
-import { MonoCaption, MonoFacing, MonoSheet, MonoWide } from "ferramenta-family/monografie";
+import { MonoStagePair } from "ferramenta-family/monografie";
 
 import { dateText, dateTokens, type PatternToken, specimens } from "./home-specimen-data";
 import "./capture-specimen.css";
@@ -45,8 +45,7 @@ function Token({ token, active, setActive }: Highlight & { token: PatternToken }
 
 function Found({ active }: { active?: string }) {
   return (
-    <MonoSheet label="What Ferroni found" meta="captures(), replace_all()">
-      <p className="fr-sub">The text</p>
+    <>
       <p className="fr-hay">
         {dateText.map((part) =>
           part.group === undefined ? (
@@ -64,7 +63,6 @@ function Found({ active }: { active?: string }) {
           ),
         )}
       </p>
-      <p className="fr-sub">Captures by name</p>
       <ul className="fr-out">
         {date.captures.map((capture) => (
           <li key={capture.name} className={lit(active, capture.name)}>
@@ -81,7 +79,7 @@ function Found({ active }: { active?: string }) {
         <p className="fr-sub">replace_all(text, {JSON.stringify(date.replacement)})</p>
         <p className="fr-hay">{date.replaced}</p>
       </div>
-    </MonoSheet>
+    </>
   );
 }
 
@@ -92,20 +90,20 @@ function Found({ active }: { active?: string }) {
 export function CaptureSpecimen() {
   const [active, setActive] = useState<string>();
   return (
-    <MonoWide>
-      <MonoFacing flow>
-        <MonoSheet label="The pattern" meta="Regex::new()">
-          <div className="fr-pattern">
-            {dateTokens.map((token) => (
-              <Token key={token.start} token={token} active={active} setActive={setActive} />
-            ))}
-          </div>
-        </MonoSheet>
-        <Found active={active} />
-      </MonoFacing>
-      <MonoCaption>
-        One pattern, the named captures it finds and the line after replacement.
-      </MonoCaption>
-    </MonoWide>
+    <MonoStagePair
+      leftTitle="Pattern"
+      leftMeta="Regex::new()"
+      leftBody={
+        <div className="fr-pattern">
+          {dateTokens.map((token) => (
+            <Token key={token.start} token={token} active={active} setActive={setActive} />
+          ))}
+        </div>
+      }
+      rightTitle="What Ferroni found"
+      rightMeta="captures(), replace_all()"
+      rightBody={<Found active={active} />}
+      caption="Point at a named group to see what it captured. The lookbehind requires the label without making it part of the match."
+    />
   );
 }

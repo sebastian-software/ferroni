@@ -1,0 +1,9 @@
+/* The guardrail stage (home page): a pill row over one input and its outcome. */
+.fr-guard {
+  display: grid;
+  gap: 18px;
+  margin-top: 36px;
+}
+.fr-guard .fr-guard-result {
+  color: var(--mono-oxide-2);
+}
