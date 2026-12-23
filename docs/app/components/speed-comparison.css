@@ -8,16 +8,10 @@
 .fr-figures b {
   font-weight: 500;
 }
-/* The chart prints "1×" where its bars start, at zero. PCRE2 with JIT is
-   shorter than 1×, so leave the start of the scale unlabeled. */
-.fr-race ol + [aria-hidden] span:first-child {
-  visibility: hidden;
-}
 /* Both machines' ratios must be in view without scrolling sideways. The chart
    already names the number of tasks per engine. */
 @media (max-width: 640px) {
   .fr-race .fr-figures {
-    display: table;
     min-width: 0;
     font-size: 12.5px;
     white-space: normal;

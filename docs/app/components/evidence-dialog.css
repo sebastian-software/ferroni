@@ -2,10 +2,6 @@
 .fr-dialog {
   display: contents;
 }
-/* A long subtitle must not squeeze the button into a column of letters. */
-.fr-dialog button[aria-label^="Close"] {
-  flex: none;
-}
 /* The dialog pads its own body; chapter spacing would add an empty band. */
 .fr-dialog [role="dialog"] > div > div:last-child > :first-child,
 .fr-dialog .mono-table {
