@@ -1,12 +1,13 @@
 import { highlightCode } from "ardo/vite";
-import { paperTheme } from "ferramenta-family/syntax";
+import { foundryTheme, paperTheme } from "ferramenta-family/syntax";
 import { writeFile } from "node:fs/promises";
 
 import specimens from "../app/data/home-specimens.json" with { type: "json" };
 import walkthrough from "../app/data/regex-walkthrough.json" with { type: "json" };
 
-async function highlight(text, language) {
-  const rendered = await highlightCode(text, language, { theme: paperTheme });
+/** The homepage stands on the dark Foundry surface, the guide on light paper. */
+async function highlight(text, language, theme = foundryTheme) {
+  const rendered = await highlightCode(text, language, { theme });
   const html = rendered.split("<code>")[1]?.split("</code>")[0];
   if (!html?.includes('style="color:'))
     throw new Error(`Missing Ferriki tokens for ${language}: ${text.slice(0, 40)}`);
@@ -32,7 +33,29 @@ const scannerSource = [
   "}",
 ].join("\n");
 
+/** The first call in the installation chapter: the workbench's version lookbehind. */
+const version = specimens.workbench.find(({ id }) => id === "version");
+if (!version) throw new Error("The installation chapter needs the version specimen.");
+const { before, matched, after } = version.match;
+const firstSource = [
+  "use ferroni::prelude::*;",
+  "",
+  `let re = Regex::new(r"${version.pattern}")?;`,
+  `let yaml = ${JSON.stringify(before + matched + after)};`,
+  "",
+  "if let Some(found) = re.find(yaml) {",
+  '    println!("{}", found.as_str());',
+  "}",
+].join("\n");
+
+/** Highlighted patterns by their source text. */
+async function patterns(sources, theme) {
+  const entries = sources.map(async (source) => [source, await highlight(source, "regex", theme)]);
+  return Object.fromEntries(await Promise.all(entries));
+}
+
 const examples = {
+  first: await highlight(firstSource, "rust"),
   scanner: await highlight(scannerSource, "rust"),
   strict: await highlight(
     `Regex::builder(r"${guardrails.pattern}")\n    .reject_backtracking_risks(true)\n    .build()`,
@@ -42,10 +65,17 @@ const examples = {
     `Regex::new(r"${guardrails.timeoutPattern}")?\n    .find_with(&"a".repeat(${String(guardrails.timeoutRepeat)}), options)`,
     "rust",
   ),
-  patterns: Object.fromEntries(
-    await Promise.all(
-      walkthrough.syntax.map(async ({ pattern }) => [pattern, await highlight(pattern, "regex")]),
-    ),
+  warnings: await highlight(
+    `Regex::new(r"${guardrails.pattern}")?\n    .backtracking_warnings()`,
+    "rust",
+  ),
+  specimens: await patterns(
+    specimens.workbench.map(({ pattern }) => pattern),
+    foundryTheme,
+  ),
+  patterns: await patterns(
+    walkthrough.syntax.map(({ pattern }) => pattern),
+    paperTheme,
   ),
 };
 // eslint-disable-next-line security/detect-non-literal-fs-filename -- Fixed output path relative to this build script.

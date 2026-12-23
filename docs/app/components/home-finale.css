@@ -1,0 +1,10 @@
+/* The engines and the site that run on Ferroni, on the light finale (home page). */
+.fr-built {
+  margin-top: 56px;
+  padding-top: 36px;
+  border-top: 1px solid var(--mono-hair);
+}
+.fr-built h3 {
+  margin: 0 0 6px;
+  font: 600 clamp(22px, 2.2vw, 28px) / 1.2 var(--mono-serif);
+}

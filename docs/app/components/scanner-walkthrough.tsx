@@ -170,7 +170,9 @@ function Steps({ line, step, show }: { line: Line; step: number; show: (i: numbe
     <table className="fr-scan-steps">
       <thead>
         <tr>
-          <th scope="col">From byte</th>
+          <th scope="col" className="fr-num">
+            From byte
+          </th>
           <th scope="col">Winning pattern</th>
           <th scope="col">Match</th>
           <th scope="col" className="fr-num">

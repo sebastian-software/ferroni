@@ -1,23 +1,26 @@
-// cspell:words mbstring Kosako Onigmo
 import type { ArdoMetaFunction } from "ardo/runtime";
 
 import {
   MonoActions,
   MonoChapter,
+  MonoHeroInstall,
   MonoInterlude,
   MonoProductPage,
-  MonoSpread,
+  MonoStagePair,
 } from "ferramenta-family/monografie";
 import { banner, opening, velocity } from "ferramenta-family/photography/ferroni";
 import { WORKSHOP } from "ferramenta-family/registry";
 
 import { speedupOverC, summary } from "../components/benchmark-summary";
-import { Guardrails, Port, Prepared, Scope } from "../components/home-engine";
-import { Explainer, Scanner, Syntax } from "../components/home-reading";
-import { featureCount, spelled } from "../components/home-specimen-data";
+import { Highlighted } from "../components/highlighted";
+import { Compatibility, Guardrails, Prepared, Scope } from "../components/home-engine";
+import { Finale } from "../components/home-finale";
+import { Capabilities, Scanner, Syntax } from "../components/home-reading";
+import { featureCount, specimens, spelled } from "../components/home-specimen-data";
 import { SpeedComparison } from "../components/speed-comparison";
 import { upstreamCases } from "../components/upstream-tests";
-import { rustVersion, version } from "../data/site.json";
+import { rustVersion } from "../data/site.json";
+import "../components/home.css";
 
 // oxlint-disable-next-line react/only-export-components -- Ardo reads route metadata.
 export const meta: ArdoMetaFunction = () => [
@@ -25,19 +28,17 @@ export const meta: ArdoMetaFunction = () => [
   {
     name: "description",
     content:
-      "Keep your Oniguruma patterns in native Rust: lookbehind, backreferences, Unicode and a TextMate scanner. No C toolchain required.",
+      "The pure-Rust successor to Oniguruma: lookbehind, backreferences, recursion and a TextMate scanner, checked against Oniguruma’s own tests. No C compiler.",
   },
 ];
 // oxlint-disable-next-line react/only-export-components -- Ardo reads the route layout.
 export const handle = { layout: "bare" };
 
-const release = version.split(".").slice(0, 2).join(".");
 const runDay = summary.run.created_at.slice(0, 10);
 /** How the speed figures were measured, from the published run. */
 function Conditions() {
   return (
     <>
-      <h3>How this was measured</h3>
       <p>
         Run of {runDay} on Blacksmith VMs: macOS arm64 with 6 vCPU, Linux x86-64 with 4 vCPU.{" "}
         {summary.case_count} tasks from {summary.family_count} project families.
@@ -60,38 +61,42 @@ function Speed() {
     <MonoChapter
       id="fr-speed"
       label="Performance"
-      bridge="Supporting a pattern is one thing. Running it on every line is another."
-      align="end"
       tone="steel"
-      title="One pattern. A million lines."
+      title={`${speedupOverC()} faster than C Oniguruma on reused patterns.`}
       lead={
         <>
           <p>
-            A log filter can spend all day looking for the same pattern. Compiling it happens once;
-            searching happens on every line. For work like that, the speed of the repeated search
-            decides how long you wait.
+            A log filter compiles its pattern once and searches with it on every line, so the
+            repeated search decides how long you wait. There, Ferroni beats C Oniguruma, fancy-regex
+            and Rust’s regex crate without generating machine code at runtime.
           </p>
           <p>
-            Compile the pattern once and Ferroni reuses it on every line, without generating machine
-            code at runtime. On these workloads, Ferroni beats C Oniguruma, fancy-regex and Rust’s
-            regex crate on repeated searches. PCRE2 with JIT is faster still. Switch to compilation
-            to see where C Oniguruma wins, which matters most if you use a pattern only a few times.
+            PCRE2 with JIT is faster still, and C Oniguruma compiles patterns faster. Switch to
+            compilation or first use if you rarely reuse a pattern.
           </p>
         </>
       }
     >
       <SpeedComparison
-        after={
-          <p>
-            Each row compares only the tasks both engines can run.{" "}
-            <a href="/perf/regex-workloads">Every task, platform and timing</a>
-          </p>
-        }
         conditions={<Conditions />}
+        report={<a href="/perf/regex-workloads">Tasks, sources and raw data →</a>}
       />
     </MonoChapter>
   );
 }
+
+/** The match of the first call, the lookbehind specimen of the workbench. */
+const firstMatch = specimens.workbench.find(({ id }) => id === "version")?.match.matched;
+
+/** The commands of the hero and of the installation chapter. */
+const COMMANDS = [
+  { label: "Standard", value: "standard", command: "cargo add ferroni" },
+  {
+    label: "Prepared scanners",
+    value: "prepared",
+    command: "cargo add ferroni --features precompiled-eager",
+  },
+];
 
 const hero = {
   product: "ferroni",
@@ -99,15 +104,22 @@ const hero = {
   banner,
   instrumentLabel:
     "An optical reader marks matches in orange as a roll of printed text passes under its cast iron arch.",
-  kicker: `Regular expressions for Rust / v${release}`,
   title: "Ferroni",
-  subtitle: "Keep your patterns. Search faster.",
+  subtitle: (
+    <>
+      The <span className="fr-keep">pure-Rust</span> successor to Oniguruma.
+    </>
+  ),
   pitch: (
     <>
-      Bring your Oniguruma patterns to Rust, lookbehind and all. Ferroni scans for several patterns
-      at once and builds with Cargo alone. In our tests, Ferroni took less time than the original
-      Oniguruma engine to search repeatedly with the same compiled patterns.{" "}
-      <a href="#fr-speed">See where each engine wins&nbsp;↓</a>
+      <p className="fr-pitch">
+        Ferroni passes all {upstreamCases} of Oniguruma’s own UTF-8 tests and searches{" "}
+        {speedupOverC()} faster than the C engine in our benchmark of reused patterns. The scanner
+        that syntax highlighters need is built in.
+      </p>
+      <MonoHeroInstall
+        commands={COMMANDS.map(({ label, value, command }) => ({ id: value, label, command }))}
+      />
     </>
   ),
   figures: [
@@ -117,14 +129,14 @@ const hero = {
       href: "#fr-speed",
     },
     {
-      value: `${featureCount.ferroni} / ${featureCount.total}`,
-      label: "syntax features checked; the only Rust engine here to pass all",
-      href: "#fr-syntax",
-    },
-    {
       value: upstreamCases,
       label: "of Oniguruma’s own UTF-8 test cases pass, at the same offsets",
       href: "#fr-why",
+    },
+    {
+      value: `${featureCount.ferroni} / ${featureCount.total}`,
+      label: "syntax features checked; the only Rust engine here to pass all",
+      href: "#fr-syntax",
     },
     {
       value: `Rust ${rustVersion}`,
@@ -133,84 +145,52 @@ const hero = {
     },
   ],
 } as const;
-const close = {
-  line: "Bring the patterns you have. Cargo builds the rest.",
-  text: "The guides cover the scanner, prepared archives, limits for untrusted input and the move from regex or onig.",
-};
+
 const install = {
   label: "Installation",
-  bridge: "That’s the engine. Now add it to your project.",
   title: (
     <span id="fr-start">
       <span id="work">Run your first match.</span>
     </span>
   ),
   lead: (
-    <>
-      <p>
-        Ferroni needs Rust {rustVersion} or newer and nothing else: no C compiler and no bindgen. In
-        an existing Cargo project, one command adds it.
-      </p>
-      <p>
-        The default crate covers matching, replacement and the scanner. Choose prepared scanners
-        only if you want to ship compiled grammars with your application.
-      </p>
-    </>
+    <p>
+      Ferroni needs Rust {rustVersion} or newer and nothing else: no C compiler and no bindgen. The
+      default crate covers matching, replacement and the scanner. Choose prepared scanners only if
+      you want to ship compiled grammars with your application.
+    </p>
   ),
-  commands: [
-    { label: "Standard", value: "standard", command: "cargo add ferroni" },
-    {
-      label: "Prepared scanners",
-      value: "prepared",
-      command: "cargo add ferroni --features precompiled-eager",
-    },
-  ],
-} as const;
-function Origin() {
-  return (
-    <MonoChapter
-      id="project-status"
-      label="Origins"
-      bridge="Oniguruma syntax is why you would choose Ferroni, and why it was written."
-      align="end"
-      title="The patterns outlived the project."
-      lead={
-        <>
-          <p>
-            K. Kosako’s Oniguruma powers PHP’s mbstring, jq and the patterns in TextMate grammars.
-            When the C project closed in April 2025, those patterns were still running in editors
-            and applications around the world.
-          </p>
-          <p>
-            Ferroni began as the regex engine for Ferriki, a syntax highlighter in Rust. Its
-            Oniguruma compatibility scope is now complete and maintained: bug fixes, Unicode updates
-            and security fixes continue.
-          </p>
-        </>
-      }
-    >
-      <MonoSpread layout="balanced">
-        <p>
-          Ferroni continues that work independently in Rust. Its scanner follows Microsoft’s
-          vscode-oniguruma API and tests. The original author has no affiliation with Ferroni and
-          has not endorsed it.
-        </p>
-        <p>
-          Part of <a href="https://ferramenta.dev">Ferramenta</a>, made by Sebastian Software in
-          Mainz, Germany. Ferroni {version} requires Rust {rustVersion} or newer and retains the
-          BSD-2-Clause license.
-        </p>
-      </MonoSpread>
-    </MonoChapter>
-  );
-}
+  commands: COMMANDS,
+  after: (
+    <div className="fr-first">
+      <MonoStagePair
+        leftTitle="Your first match"
+        leftMeta="main.rs"
+        leftBody={
+          <pre className="fr-code">
+            <Highlighted name="first" />
+          </pre>
+        }
+        rightTitle="What it prints"
+        rightMeta="stdout"
+        rightBody={
+          <pre className="fr-code" data-output="">
+            {firstMatch}
+          </pre>
+        }
+        caption="The lookbehind requires the label, whatever the space after it, and leaves it out of the match."
+      />
+    </div>
+  ),
+};
+
 export default function HomePage() {
   return (
     <MonoProductPage
       hero={hero}
       guide="/guide/getting-started"
       install={install}
-      close={close}
+      finale={<Finale />}
       links={
         <MonoActions>
           <a href="/guide/getting-started">First match →</a>
@@ -222,19 +202,18 @@ export default function HomePage() {
         </MonoActions>
       }
     >
-      <Explainer />
-      <Syntax />
+      <Scanner />
+      <Capabilities />
       <MonoInterlude
         {...velocity}
         alt="A stream of printed lines rushing past the fixed pointer."
       />
       <Speed />
-      <Scanner />
-      <Prepared />
-      <Port />
+      <Compatibility />
+      <Syntax />
       <Guardrails />
+      <Prepared />
       <Scope />
-      <Origin />
     </MonoProductPage>
   );
 }

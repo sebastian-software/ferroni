@@ -314,5 +314,183 @@
         }
       ]
     }
-  }
+  },
+  "workbench": [
+    {
+      "captures": [
+        {
+          "end": 10,
+          "name": "tag",
+          "start": 7,
+          "value": "SQL"
+        }
+      ],
+      "feature": "backreference",
+      "id": "heredoc",
+      "label": "Shell heredoc",
+      "match": {
+        "after": "\necho done",
+        "before": "psql ",
+        "end": 43,
+        "matched": "<<SQL\nSELECT count(*) FROM orders;\nSQL",
+        "start": 5
+      },
+      "pattern": "(?m)<<(?<tag>\\w+).*?^\\k<tag>$",
+      "tab": "backreferences"
+    },
+    {
+      "captures": [
+        {
+          "end": 13,
+          "name": "hashes",
+          "start": 12,
+          "value": "#"
+        }
+      ],
+      "feature": "backreference",
+      "id": "raw-string",
+      "label": "Rust raw string",
+      "match": {
+        "after": ";",
+        "before": "let html = ",
+        "end": 33,
+        "matched": "r#\"<a href=\"/guide\">\"#",
+        "start": 11
+      },
+      "pattern": "(?m)r(?<hashes>#+)\".*?\"\\k<hashes>",
+      "tab": "backreferences"
+    },
+    {
+      "captures": [
+        {
+          "end": 15,
+          "name": "fence",
+          "start": 12,
+          "value": "```"
+        },
+        {
+          "end": 17,
+          "name": "lang",
+          "start": 15,
+          "value": "sh"
+        }
+      ],
+      "feature": "backreference",
+      "id": "fence",
+      "label": "Markdown fence",
+      "match": {
+        "after": "\nThen run it.",
+        "before": "Install it:\n",
+        "end": 39,
+        "matched": "```sh\ncargo add ferroni\n```",
+        "start": 12
+      },
+      "pattern": "(?m)^(?<fence>`{3,})(?<lang>\\w+)$.*?^\\k<fence>$",
+      "tab": "backreferences"
+    },
+    {
+      "captures": [],
+      "feature": "unbounded_lookbehind",
+      "id": "version",
+      "label": "Any distance",
+      "match": {
+        "after": "",
+        "before": "name: storefront\nversion:   ",
+        "end": 34,
+        "matched": "4.12.0",
+        "start": 28
+      },
+      "pattern": "(?<=version:\\s*)\\d+\\.\\d+\\.\\d+",
+      "tab": "lookbehind"
+    },
+    {
+      "captures": [],
+      "feature": "lookaround",
+      "id": "method",
+      "label": "Method call",
+      "match": {
+        "after": "() + shipping;",
+        "before": "const total = cart.",
+        "end": 27,
+        "matched": "subtotal",
+        "start": 19
+      },
+      "pattern": "(?<=\\.)\\w+(?=\\()",
+      "tab": "lookbehind"
+    },
+    {
+      "captures": [
+        {
+          "end": 52,
+          "name": "args",
+          "start": 16,
+          "value": "(1rem, calc(2vw + (1rem / 2)), 3rem)"
+        }
+      ],
+      "feature": "subexpression",
+      "id": "css",
+      "label": "CSS function",
+      "match": {
+        "after": ";",
+        "before": "font-size: ",
+        "end": 52,
+        "matched": "clamp(1rem, calc(2vw + (1rem / 2)), 3rem)",
+        "start": 11
+      },
+      "pattern": "clamp(?<args>\\((?:[^()]++|\\g<args>)*\\))",
+      "tab": "recursion"
+    },
+    {
+      "captures": [
+        {
+          "end": 35,
+          "name": "comment",
+          "start": 0,
+          "value": "/* outer /* inner */ still outer */"
+        }
+      ],
+      "feature": "subexpression",
+      "id": "comment",
+      "label": "Nested comment",
+      "match": {
+        "after": " fn main() {}",
+        "before": "",
+        "end": 35,
+        "matched": "/* outer /* inner */ still outer */",
+        "start": 0
+      },
+      "pattern": "(?m)(?<comment>/\\*(?:(?!/\\*|\\*/).|\\g<comment>)*\\*/)",
+      "tab": "recursion"
+    },
+    {
+      "captures": [],
+      "feature": "full_case_folding",
+      "id": "folding",
+      "label": "Case folding",
+      "match": {
+        "after": " 12, 10827 Berlin",
+        "before": "Haupt",
+        "end": 12,
+        "matched": "straße",
+        "start": 5
+      },
+      "pattern": "(?i)strasse",
+      "tab": "unicode"
+    },
+    {
+      "captures": [],
+      "feature": "unicode_properties",
+      "id": "script",
+      "label": "Script property",
+      "match": {
+        "after": " means order.",
+        "before": "The Greek word ",
+        "end": 27,
+        "matched": "κόσμος",
+        "start": 15
+      },
+      "pattern": "\\p{Greek}+",
+      "tab": "unicode"
+    }
+  ]
 }

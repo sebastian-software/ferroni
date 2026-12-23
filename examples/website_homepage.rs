@@ -1,7 +1,7 @@
 //! Generate the real output the home page shows: Ferroni's match for every
 //! selected feature, a date read by named captures and rewritten, the scanner
-//! steps on an ASCII line and on a line where bytes and UTF-16 units differ, and
-//! the backtracking guardrails. `pnpm sample:write` in `docs/` writes the result
+//! steps on an ASCII line and on a line where bytes and UTF-16 units differ, the
+//! workbench's grammar-style patterns, and the backtracking guardrails. `pnpm sample:write` in `docs/` writes the result
 //! to `docs/app/data/home-specimens.json`; `pnpm sample:check` compares it.
 
 use std::path::Path;
@@ -20,6 +20,92 @@ const RISKY_PATTERN: &str = r"(a+)+$";
 const HOSTILE_PATTERN: &str = r"(a+)+b";
 const HOSTILE_REPEAT: usize = 40;
 const TIME_LIMIT_MS: u64 = 50;
+
+/// A pattern of the homepage's workbench, with the feature of the checked
+/// matrix it relies on.
+struct Specimen {
+    tab: &'static str,
+    id: &'static str,
+    label: &'static str,
+    feature: &'static str,
+    pattern: &'static str,
+    input: &'static str,
+}
+
+const WORKBENCH: [Specimen; 9] = [
+    Specimen {
+        tab: "backreferences",
+        id: "heredoc",
+        label: "Shell heredoc",
+        feature: "backreference",
+        pattern: r"(?m)<<(?<tag>\w+).*?^\k<tag>$",
+        input: "psql <<SQL\nSELECT count(*) FROM orders;\nSQL\necho done",
+    },
+    Specimen {
+        tab: "backreferences",
+        id: "raw-string",
+        label: "Rust raw string",
+        feature: "backreference",
+        pattern: r#"(?m)r(?<hashes>#+)".*?"\k<hashes>"#,
+        input: r##"let html = r#"<a href="/guide">"#;"##,
+    },
+    Specimen {
+        tab: "backreferences",
+        id: "fence",
+        label: "Markdown fence",
+        feature: "backreference",
+        pattern: r"(?m)^(?<fence>`{3,})(?<lang>\w+)$.*?^\k<fence>$",
+        input: "Install it:\n```sh\ncargo add ferroni\n```\nThen run it.",
+    },
+    Specimen {
+        tab: "lookbehind",
+        id: "version",
+        label: "Any distance",
+        feature: "unbounded_lookbehind",
+        pattern: r"(?<=version:\s*)\d+\.\d+\.\d+",
+        input: "name: storefront\nversion:   4.12.0",
+    },
+    Specimen {
+        tab: "lookbehind",
+        id: "method",
+        label: "Method call",
+        feature: "lookaround",
+        pattern: r"(?<=\.)\w+(?=\()",
+        input: "const total = cart.subtotal() + shipping;",
+    },
+    Specimen {
+        tab: "recursion",
+        id: "css",
+        label: "CSS function",
+        feature: "subexpression",
+        pattern: r"clamp(?<args>\((?:[^()]++|\g<args>)*\))",
+        input: "font-size: clamp(1rem, calc(2vw + (1rem / 2)), 3rem);",
+    },
+    Specimen {
+        tab: "recursion",
+        id: "comment",
+        label: "Nested comment",
+        feature: "subexpression",
+        pattern: r"(?m)(?<comment>/\*(?:(?!/\*|\*/).|\g<comment>)*\*/)",
+        input: "/* outer /* inner */ still outer */ fn main() {}",
+    },
+    Specimen {
+        tab: "unicode",
+        id: "folding",
+        label: "Case folding",
+        feature: "full_case_folding",
+        pattern: r"(?i)strasse",
+        input: "Hauptstraße 12, 10827 Berlin",
+    },
+    Specimen {
+        tab: "unicode",
+        id: "script",
+        label: "Script property",
+        feature: "unicode_properties",
+        pattern: r"\p{Greek}+",
+        input: "The Greek word κόσμος means order.",
+    },
+];
 
 /// The features and engine support checked by `tests/regex_feature_matrix.rs`.
 fn capabilities() -> Value {
@@ -47,6 +133,37 @@ fn features() -> Result<Vec<Value>, RegexError> {
         }));
     }
     Ok(features)
+}
+
+/// Ferroni's match and named captures for every workbench pattern.
+fn workbench() -> Result<Vec<Value>, RegexError> {
+    let mut specimens = Vec::new();
+    for specimen in &WORKBENCH {
+        let input = specimen.input;
+        let regex = Regex::new(specimen.pattern)?;
+        let captures = regex
+            .captures(input)
+            .expect("every workbench pattern matches its input");
+        let found = captures.get(0).expect("group 0 is the whole match");
+        let named: Vec<Value> = regex
+            .capture_names()
+            .flatten()
+            .filter_map(|name| captures.name(name).map(|value| (name, value)))
+            .map(|(name, value)| {
+                json!({ "name": name, "value": value.as_str(), "start": value.start(), "end": value.end() })
+            })
+            .collect();
+        specimens.push(json!({
+            "tab": specimen.tab, "id": specimen.id, "label": specimen.label,
+            "feature": specimen.feature, "pattern": specimen.pattern,
+            "match": {
+                "before": &input[..found.start()], "matched": found.as_str(),
+                "after": &input[found.end()..], "start": found.start(), "end": found.end(),
+            },
+            "captures": named,
+        }));
+    }
+    Ok(specimens)
 }
 
 fn date() -> Result<Value, RegexError> {
@@ -112,6 +229,7 @@ fn main() -> Result<(), RegexError> {
         "features": features()?,
         "date": date()?,
         "scanner": { "patterns": SCANNER_PATTERNS, "ascii": ascii, "wide": wide },
+        "workbench": workbench()?,
         "guardrails": guardrails()?,
     });
     println!(

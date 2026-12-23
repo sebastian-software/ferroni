@@ -1,0 +1,38 @@
+/* The pattern workbench (home page). Scoped with fr-, colors from the
+   --mono-* tokens the Foundry surface sets. */
+.fr-bench {
+  display: grid;
+  gap: 18px;
+}
+.fr-code {
+  margin: 0;
+  font: 400 14px/1.7 var(--mono-mono);
+  color: var(--mono-ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.fr-code mark {
+  background: var(--mono-oxide-wash);
+  color: var(--mono-oxide-2);
+  border-radius: 2px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.fr-text {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--mono-hair);
+  color: var(--mono-ink-2);
+}
+.fr-found {
+  margin-top: 16px;
+  border-top: 1px solid var(--mono-hair);
+}
+.fr-found b {
+  font-weight: 400;
+  color: var(--mono-ink);
+  overflow-wrap: anywhere;
+}
+.fr-found li span:last-child {
+  white-space: nowrap;
+}

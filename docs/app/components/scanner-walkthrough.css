@@ -3,10 +3,8 @@
 .fr-scan {
   margin: 0;
   background: var(--mono-sheet);
-  box-shadow:
-    0 0 0 1px var(--mono-hair-2),
-    0 18px 36px -28px rgba(38, 35, 31, 0.55),
-    0 2px 4px rgba(38, 35, 31, 0.05);
+  border-radius: 7px;
+  box-shadow: var(--mono-sheet-ring);
   padding: 34px 40px 36px;
 }
 .fr-scan-head {
@@ -36,7 +34,7 @@
     color 0.22s ease;
 }
 .fr-scan-line span.fr-past {
-  background: rgba(38, 35, 31, 0.06);
+  background: var(--mono-hair);
 }
 .fr-scan-line span.fr-now {
   background: var(--mono-oxide-wash);
@@ -117,6 +115,7 @@
 .fr-scan-steps .fr-num {
   font-family: var(--mono-mono);
   text-align: right;
+  white-space: nowrap;
 }
 .fr-scan-steps tr.fr-now td {
   background: var(--mono-oxide-wash);
@@ -144,11 +143,6 @@
   cursor: pointer;
   text-decoration: underline;
   text-underline-offset: 3px;
-}
-
-/* The Rust beside the walkthrough carries the longest lines. */
-.fr-scanner-code.mono-card pre {
-  font-size: 12.5px;
 }
 
 @media (max-width: 960px) {

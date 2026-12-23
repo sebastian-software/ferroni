@@ -120,10 +120,12 @@ derives from the tree. The test strategy is recorded in
   [`scripts/coverage.sh`](https://github.com/sebastian-software/ferroni/blob/main/scripts/coverage.sh)
   fails the build below its threshold. Generated Unicode tables, the FFI
   bindings and the test files are excluded from the measurement.
-- **Fuzzing.** Four cargo-fuzz targets cover pattern compilation
+- **Fuzzing.** Six cargo-fuzz targets cover pattern compilation
   (`pattern-compile`), matching (`pattern-match`), the Scanner API
-  (`scanner-api`), and differential pre-filter checks
-  (`prefilter-differential`).
+  (`scanner-api`), differential pre-filter checks
+  (`prefilter-differential`), and the loaders for compiled programs
+  (`precompiled-loader`) and prepared scanners
+  (`precompiled-eager-loader`).
   [`fuzz/README.md`](https://github.com/sebastian-software/ferroni/blob/main/fuzz/README.md)
   lists each target and how to run it. Each runs briefly on every pull request
   and for 15 minutes every week.
