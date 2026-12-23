@@ -173,8 +173,8 @@ export function Guardrails() {
           }
         >
           <p>
-            Four fuzz targets cover compilation, matching, the scanner and its pre-filter. Each also
-            runs for 15 minutes every week.
+            Six fuzz targets cover compilation, matching, the scanner, its pre-filter and both
+            archive loaders. Each also runs for 15 minutes every week.
           </p>
         </MonoAside>
         <MonoAside
